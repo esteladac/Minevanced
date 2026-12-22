@@ -70,5 +70,6 @@ class ConfigLoaderTest {
         assertEquals("esteladac/Minevanced", settings.updater().repository());
         assertEquals(1, settings.updater().checkIntervalMinutes());
         assertEquals(0, settings.updater().initialDelaySeconds());
+        assertEquals(WebSettings.defaults(), settings.web());
     }
 }

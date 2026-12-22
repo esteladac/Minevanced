@@ -82,7 +82,14 @@ public final class LanguageManager {
     public Component message(String key, Map<String, String> placeholders) {
         Snapshot current = snapshot;
         Component prefix = render(current.catalog().resolve("prefix"), Map.of());
-        Component body = render(current.catalog().resolve(key), placeholders);
+        Component body = render(current.catalog().resolve(key), placeholders, Map.of());
+        return prefix.append(body);
+    }
+
+    public Component message(String key, Map<String, String> placeholders, Map<String, Component> componentPlaceholders) {
+        Snapshot current = snapshot;
+        Component prefix = render(current.catalog().resolve("prefix"), Map.of());
+        Component body = render(current.catalog().resolve(key), placeholders, componentPlaceholders);
         return prefix.append(body);
     }
 
@@ -101,9 +108,16 @@ public final class LanguageManager {
     }
 
     private Component render(String raw, Map<String, String> placeholders) {
+        return render(raw, placeholders, Map.of());
+    }
+
+    private Component render(String raw, Map<String, String> placeholders, Map<String, Component> componentPlaceholders) {
         TagResolver.Builder resolver = TagResolver.builder();
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             resolver.resolver(Placeholder.unparsed(entry.getKey(), entry.getValue()));
+        }
+        for (Map.Entry<String, Component> entry : componentPlaceholders.entrySet()) {
+            resolver.resolver(Placeholder.component(entry.getKey(), entry.getValue()));
         }
         return miniMessage.deserialize(raw, resolver.build());
     }

@@ -66,7 +66,44 @@ public final class ConfigLoader {
                 autoApply,
                 includePrereleases);
 
-        return new Settings(language, notifyAdminsOnJoin, updater);
+        WebSettings webDefaults = WebSettings.defaults();
+        boolean webEnabled = bool(root, "web.enabled", webDefaults.enabled());
+
+        String bindAddress = string(root, "web.bind-address", webDefaults.bindAddress()).trim();
+        if (bindAddress.isEmpty() || bindAddress.chars().anyMatch(Character::isWhitespace)) {
+            logger.warning("Invalid web.bind-address '" + bindAddress
+                    + "' in config.yml; falling back to " + webDefaults.bindAddress() + ".");
+            bindAddress = webDefaults.bindAddress();
+        }
+
+        int port = integer(root, "web.port", webDefaults.port());
+        if (port < 1 || port > 65535) {
+            logger.warning("Invalid web.port '" + port + "' in config.yml; falling back to "
+                    + webDefaults.port() + ".");
+            port = webDefaults.port();
+        }
+
+        int linkTtl = clamp(integer(root, "web.link-ttl-minutes", webDefaults.linkTtlMinutes()), 1, 1440);
+        int sessionTtl = clamp(integer(root, "web.session-ttl-minutes", webDefaults.sessionTtlMinutes()), 1, 10080);
+
+        String cloudflaredPath = string(root, "web.tunnel.cloudflared-path", webDefaults.cloudflaredPath()).trim();
+        if (cloudflaredPath.isEmpty()) {
+            cloudflaredPath = webDefaults.cloudflaredPath();
+        }
+
+        WebSettings web = new WebSettings(
+                webEnabled,
+                bindAddress,
+                port,
+                linkTtl,
+                sessionTtl,
+                cloudflaredPath);
+
+        return new Settings(language, notifyAdminsOnJoin, updater, web);
+    }
+
+    private static int clamp(int value, int minimum, int maximum) {
+        return Math.max(minimum, Math.min(maximum, value));
     }
 
     private static String string(Map<String, Object> root, String path, String fallback) {

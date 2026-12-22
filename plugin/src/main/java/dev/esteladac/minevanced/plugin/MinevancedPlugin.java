@@ -8,11 +8,14 @@ import dev.esteladac.minevanced.plugin.core.CoreManager;
 import dev.esteladac.minevanced.plugin.install.JarInstaller;
 import dev.esteladac.minevanced.plugin.lang.LanguageManager;
 import dev.esteladac.minevanced.plugin.update.UpdateManager;
+import dev.esteladac.minevanced.plugin.web.WebAccessManager;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -25,6 +28,7 @@ public final class MinevancedPlugin extends JavaPlugin {
     private LanguageManager languageManager;
     private CoreManager coreManager;
     private UpdateManager updateManager;
+    private WebAccessManager webManager;
     private JarInstaller jarInstaller;
     private Path pluginJar;
 
@@ -61,12 +65,19 @@ public final class MinevancedPlugin extends JavaPlugin {
         }
 
         updateManager.start();
+
+        webManager = new WebAccessManager(this);
+        webManager.start();
+
         getLogger().info("Minevanced enabled (bootstrap " + getPluginMeta().getVersion()
                 + ", core " + coreManager.currentVersion() + ", language " + settings.language().code() + ").");
     }
 
     @Override
     public void onDisable() {
+        if (webManager != null) {
+            webManager.shutdown();
+        }
         if (updateManager != null) {
             updateManager.shutdown();
         }
@@ -92,6 +103,10 @@ public final class MinevancedPlugin extends JavaPlugin {
         return updateManager;
     }
 
+    public WebAccessManager webManager() {
+        return webManager;
+    }
+
     public Path jarPath() {
         return pluginJar;
     }
@@ -99,7 +114,8 @@ public final class MinevancedPlugin extends JavaPlugin {
     /**
      * Reloads config.yml and language files, then asks the active core to reload.
      */
-    public void reloadAll() throws Exception {
+    public synchronized void reloadAll() throws Exception {
+        Settings previous = settings;
         Settings loaded = ConfigLoader.load(getDataFolder().toPath().resolve("config.yml"), getLogger());
         settings = loaded;
         Path defaultsJar = coreManager != null && coreManager.currentJar() != null
@@ -111,6 +127,32 @@ public final class MinevancedPlugin extends JavaPlugin {
         if (coreManager != null) {
             coreManager.reloadCore();
         }
+        if (webManager != null && previous != null && !previous.web().equals(loaded.web())) {
+            getLogger().warning("Web settings changed in config.yml; restart the server to apply them.");
+        }
+    }
+
+    /**
+     * Runs an action on Folia's global region thread and returns its result.
+     */
+    public <T> CompletableFuture<T> callOnGlobal(Callable<T> action) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        if (!isEnabled() || coreManager == null) {
+            future.completeExceptionally(new IllegalStateException("Plugin is not enabled."));
+            return future;
+        }
+        try {
+            getServer().getGlobalRegionScheduler().execute(this, () -> {
+                try {
+                    future.complete(action.call());
+                } catch (Throwable throwable) {
+                    future.completeExceptionally(throwable);
+                }
+            });
+        } catch (RuntimeException exception) {
+            future.completeExceptionally(exception);
+        }
+        return future;
     }
 
     public boolean installMainJar(Path sourceJar) {

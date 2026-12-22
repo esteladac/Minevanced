@@ -10,6 +10,7 @@ command:
     reload: '<white>/minevanced reload</white> <dark_gray>-</dark_gray> <gray>Recharger la configuration et les langues.</gray>'
     update: '<white>/minevanced update <check|apply></white> <dark_gray>-</dark_gray> <gray>Vérifier ou appliquer les mises à jour.</gray>'
     status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Afficher l''état actuel du plugin.</gray>'
+    web: '<white>/minevanced web [status|stop|revoke]</white> <dark_gray>-</dark_gray> <gray>Ouvrir le dashboard via un tunnel.</gray>'
   version:
     response: '<gray>Plugin : <white><version></white> <dark_gray>|</dark_gray> Noyau : <white><core></white> <dark_gray>|</dark_gray> API noyau : <white><api></white> <dark_gray>|</dark_gray> Serveur : <white><server></white></gray>'
   reload:
@@ -32,6 +33,21 @@ command:
     disabled: '<red>L''updater est désactivé dans config.yml.</red>'
     busy: '<yellow>Une vérification ou une installation de mise à jour est déjà en cours.</yellow>'
     error: '<red>Échec de la mise à jour : <white><error></white></red>'
+  web:
+    disabled: '<red>Le serveur web du dashboard est désactivé dans config.yml.</red>'
+    starting: '<gray>Démarrage du tunnel sécurisé et génération d''un lien dashboard à usage unique...</gray>'
+    link: '<green>Lien dashboard à usage unique (expire dans <white><minutes></white> min, seul le premier navigateur à l''ouvrir obtient l''accès) :</green> <url>'
+    error: '<red>Impossible d''ouvrir le dashboard : <white><error></white></red>'
+    status: '<gray>Dashboard : <white><local></white> <dark_gray>|</dark_gray> Tunnel : <white><tunnel></white> <dark_gray>|</dark_gray> URL : <white><url></white> <dark_gray>|</dark_gray> Sessions : <white><sessions></white> <dark_gray>|</dark_gray> Liens en attente : <white><pending></white></gray>'
+    stopped: '<green>Tunnel du dashboard arrêté et sessions du dashboard révoquées.</green>'
+    revoked: '<green>Toutes les sessions et tous les liens en attente du dashboard ont été révoqués.</green>'
+
+web:
+  server:
+    disabled: 'désactivé'
+  tunnel:
+    running: 'actif'
+    stopped: 'arrêté'
 
 update:
   available-join: '<yellow>Une nouvelle version de Minevanced est disponible : <white><current></white> → <green><latest></green></yellow> <gray>Utilisez /minevanced update apply.</gray>'

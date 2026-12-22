@@ -4,6 +4,8 @@ Base plugin for **Folia 26.3** with:
 
 - GitHub Releases auto-updates (verified downloads, automatic apply),
 - a hot-swappable core loaded in a dedicated `ClassLoader` (no restart for core updates),
+- an embedded web dashboard exposed through a single-use, browser-bound link and a Cloudflare Quick Tunnel,
+- permission-gated dashboard settings and actions,
 - English by default and an optional French translation (`language: fr`),
 - Folia-safe scheduling (`GlobalRegionScheduler` / `AsyncScheduler`).
 
@@ -11,6 +13,7 @@ Base plugin for **Folia 26.3** with:
 
 - Folia 26.3 (built against `dev.folia:folia-api:26.3.build.31-stable`).
 - Java 25 (required by the Folia 26.3 API).
+- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) on `PATH` (or configured via `web.tunnel.cloudflared-path`) for the dashboard tunnel.
 
 ## Installation
 
@@ -42,26 +45,88 @@ updater:
   auto-download: true
   auto-apply: true
   include-prereleases: false
+
+web:
+  enabled: true
+  bind-address: 127.0.0.1
+  port: 8765
+  link-ttl-minutes: 5
+  session-ttl-minutes: 30
+  tunnel:
+    cloudflared-path: cloudflared
 ```
 
 ### Languages
 
 - English is the default.
-- Set `language: fr` to switch player-facing messages and command responses to French.
+- Set `language: fr` to switch player-facing messages, command responses and the dashboard to French.
 - Defaults are bundled in the jar. Edit `plugins/Minevanced/lang/en.yml` or `fr.yml` to override messages (MiniMessage format). Missing keys fall back to English.
 - Run `/minevanced reload` after editing configuration or language files.
 
 ## Commands
 
-Permission: `minevanced.admin` (default: op).
+| Command | Permission | Description |
+| --- | --- | --- |
+| `/minevanced web` | `minevanced.dashboard` | Start/reuse the tunnel and get a single-use dashboard link. |
+| `/minevanced web status` | `minevanced.dashboard` | Show dashboard server, tunnel and session status. |
+| `/minevanced web stop` | `minevanced.admin` | Stop the tunnel and revoke dashboard sessions/links. |
+| `/minevanced web revoke` | `minevanced.admin` | Revoke all dashboard sessions and pending links. |
+| `/minevanced version` | `minevanced.admin` | Show bootstrap, core, API and server versions. |
+| `/minevanced reload` | `minevanced.admin` | Reload `config.yml` and language files, and call the core reload hook. |
+| `/minevanced status` | `minevanced.admin` | Show language, core version, updater state and pending update. |
+| `/minevanced update check` | `minevanced.admin` | Check GitHub Releases now. |
+| `/minevanced update apply` | `minevanced.admin` | Download, verify and apply the latest release. |
 
-| Command | Description |
+`minevanced.admin` is granted to ops by default and is the parent of all `minevanced.dashboard.*` permissions.
+
+## Web dashboard
+
+When `web.enabled` is `true`, the plugin starts an embedded HTTP server on `web.bind-address:web.port` (loopback `127.0.0.1:8765` by default) during `onEnable`. It does **not** expose the dashboard directly to the internet.
+
+1. Run `/minevanced web` in-game or from the console.
+2. The plugin starts (or reuses) a Cloudflare Quick Tunnel with:
+   `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate`
+3. It replies with a URL of the form `https://<random>.trycloudflare.com/auth?token=<random>`.
+4. The **first browser** that opens the link consumes the token and receives an `HttpOnly`, `SameSite=Strict` session cookie, then is redirected to `/dashboard`.
+5. The token is stored hashed and is invalidated immediately. Opening the URL again (or from another browser) returns `410 Gone`.
+6. The session is bound to the browser's `User-Agent`, expires after the configured idle timeout (`web.session-ttl-minutes`), and can be ended with the **Log out** button or `/minevanced web revoke`.
+
+Security details:
+
+- Links expire after `web.link-ttl-minutes` and are single-use.
+- Link and session tokens are 256-bit random values; only their SHA-256 hashes are stored server-side.
+- Mutating dashboard requests require the session's CSRF token (`X-CSRF-Token`).
+- The dashboard sends a strict Content-Security-Policy, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+- Request bodies are capped at 32 KiB; sessions are capped at 64 and pending links at 128.
+- The HTTP server binds to loopback unless you change `web.bind-address`.
+- If the tunnel is stopped, sessions and pending links are revoked.
+
+### Dashboard permissions
+
+Permissions are captured when the single-use link is generated. The dashboard only returns sections/actions allowed by that permission snapshot, and the server enforces every change again.
+
+| Permission | Allows |
 | --- | --- |
-| `/minevanced version` | Show bootstrap, core, API and server versions. |
-| `/minevanced reload` | Reload `config.yml` and language files, and call the core reload hook. |
-| `/minevanced status` | Show language, core version, updater state and pending update. |
-| `/minevanced update check` | Check GitHub Releases now. |
-| `/minevanced update apply` | Download, verify and apply the latest release. |
+| `minevanced.dashboard` | Generate a dashboard link and open the dashboard. |
+| `minevanced.dashboard.settings.general` | View/edit general settings (language, notify admins on join). |
+| `minevanced.dashboard.settings.updater` | View/edit updater settings (repository, auto-download/apply, intervals). |
+| `minevanced.dashboard.settings.web` | View administrator web/tunnel settings (read-only in the dashboard). |
+| `minevanced.dashboard.actions.reload` | Trigger a configuration reload from the dashboard. |
+| `minevanced.dashboard.actions.update` | Check for and apply updates from the dashboard. |
+
+`minevanced.admin` grants all of the above by default (ops).
+
+Example for a moderator group with a permissions plugin such as LuckPerms:
+
+```text
+/lp group moderator permission set minevanced.dashboard true
+/lp group moderator permission set minevanced.dashboard.settings.general true
+/lp group moderator permission set minevanced.dashboard.actions.reload true
+```
+
+Moderators configured this way only see the **General** panel and the reload action. They do not receive the updater/web administrator sections or update actions; crafting a request for a forbidden setting returns `403 forbidden`.
+
+Web server settings are read-only in the dashboard; edit the `web` section in `config.yml` and restart the server to apply changes.
 
 ## Updates and hot-swap
 
@@ -74,7 +139,7 @@ Permission: `minevanced.admin` (default: op).
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. The web dashboard was introduced with core API version 2, so updating from 0.1.0 requires this restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -89,13 +154,13 @@ Project layout:
 
 - `api/` — stable contracts shared by the bootstrap and the hot-swappable core.
 - `core/` — core implementation loaded in a child-first `ClassLoader` (`dev.esteladac.minevanced.core.*`).
-- `plugin/` — Folia plugin bootstrap: config, languages, commands, updater, swap manager.
+- `plugin/` — Folia plugin bootstrap: config, languages, commands, updater, swap manager, web dashboard and tunnel.
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.2.0`).
+1. Update `version` in `gradle.properties` (for example `0.2.1`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.2.0 && git push origin v0.2.0`.
+3. Push a matching tag: `git tag v0.2.1 && git push origin v0.2.1`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License

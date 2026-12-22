@@ -6,12 +6,18 @@ import dev.esteladac.minevanced.plugin.MinevancedPlugin;
 import dev.esteladac.minevanced.plugin.config.Settings;
 import dev.esteladac.minevanced.plugin.update.UpdateResult;
 import dev.esteladac.minevanced.plugin.update.UpdateState;
+import dev.esteladac.minevanced.plugin.web.DashboardPermissions;
+import dev.esteladac.minevanced.plugin.web.WebAccessManager;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -19,7 +25,7 @@ import org.bukkit.command.TabCompleter;
 import org.jetbrains.annotations.NotNull;
 
 public final class MinevancedCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> SUBCOMMANDS = List.of("version", "reload", "update", "status");
+    private static final List<String> ADMIN_SUBCOMMANDS = List.of("version", "reload", "update", "status", "web");
 
     private final MinevancedPlugin plugin;
 
@@ -30,16 +36,23 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
-        if (!sender.hasPermission("minevanced.admin")) {
-            plugin.respond(sender, plugin.languageManager().message("command.no-permission"));
-            return true;
-        }
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             sendHelp(sender);
             return true;
         }
 
-        switch (args[0].toLowerCase(Locale.ROOT)) {
+        String subcommand = args[0].toLowerCase(Locale.ROOT);
+        if (subcommand.equals("web")) {
+            handleWeb(sender, args);
+            return true;
+        }
+
+        if (!sender.hasPermission("minevanced.admin")) {
+            sendNoPermission(sender);
+            return true;
+        }
+
+        switch (subcommand) {
             case "version" -> sendVersion(sender);
             case "reload" -> reload(sender);
             case "status" -> sendStatus(sender);
@@ -50,11 +63,24 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
+        boolean admin = sender.hasPermission("minevanced.admin");
+        boolean dashboard = sender.hasPermission(DashboardPermissions.DASHBOARD);
+        if (!admin && !dashboard) {
+            sendNoPermission(sender);
+            return;
+        }
         plugin.respond(sender, plugin.languageManager().message("command.help.header"));
-        plugin.respond(sender, plugin.languageManager().message("command.help.version"));
-        plugin.respond(sender, plugin.languageManager().message("command.help.reload"));
-        plugin.respond(sender, plugin.languageManager().message("command.help.update"));
-        plugin.respond(sender, plugin.languageManager().message("command.help.status"));
+        if (admin) {
+            plugin.respond(sender, plugin.languageManager().message("command.help.version"));
+            plugin.respond(sender, plugin.languageManager().message("command.help.reload"));
+            plugin.respond(sender, plugin.languageManager().message("command.help.update"));
+            plugin.respond(sender, plugin.languageManager().message("command.help.status"));
+        }
+        plugin.respond(sender, plugin.languageManager().message("command.help.web"));
+    }
+
+    private void sendNoPermission(CommandSender sender) {
+        plugin.respond(sender, plugin.languageManager().message("command.no-permission"));
     }
 
     private void sendVersion(CommandSender sender) {
@@ -129,6 +155,105 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
         plugin.respond(sender, plugin.languageManager().message("command.usage"));
     }
 
+    private void handleWeb(CommandSender sender, String[] args) {
+        if (args.length >= 2) {
+            String action = args[1].toLowerCase(Locale.ROOT);
+            if (action.equals("status")) {
+                if (!requireDashboard(sender)) {
+                    return;
+                }
+                sendWebStatus(sender);
+                return;
+            }
+            if (action.equals("stop") || action.equals("revoke")) {
+                if (!sender.hasPermission("minevanced.admin")) {
+                    sendNoPermission(sender);
+                    return;
+                }
+                WebAccessManager web = plugin.webManager();
+                if (web == null) {
+                    plugin.respond(sender, plugin.languageManager().message("command.web.error",
+                            Map.of("error", "web manager unavailable")));
+                    return;
+                }
+                if (action.equals("stop")) {
+                    web.stopTunnel();
+                    plugin.respond(sender, plugin.languageManager().message("command.web.stopped"));
+                } else {
+                    web.revokeAll();
+                    plugin.respond(sender, plugin.languageManager().message("command.web.revoked"));
+                }
+                return;
+            }
+            plugin.respond(sender, plugin.languageManager().message("command.usage"));
+            return;
+        }
+
+        if (!requireDashboard(sender)) {
+            return;
+        }
+        WebAccessManager web = plugin.webManager();
+        if (web == null) {
+            plugin.respond(sender, plugin.languageManager().message("command.web.error",
+                    Map.of("error", "web manager unavailable")));
+            return;
+        }
+        if (!plugin.settings().web().enabled()) {
+            plugin.respond(sender, plugin.languageManager().message("command.web.disabled"));
+            return;
+        }
+
+        plugin.respond(sender, plugin.languageManager().message("command.web.starting"));
+        long minutes = plugin.settings().web().linkTtlMinutes();
+        web.createAccessLink(sender).whenComplete((url, error) -> {
+            if (error != null) {
+                Throwable cause = error instanceof CompletionException && error.getCause() != null
+                        ? error.getCause() : error;
+                String detail = cause.getMessage() == null ? cause.toString() : cause.getMessage();
+                plugin.respond(sender, plugin.languageManager().message("command.web.error",
+                        Map.of("error", detail)));
+                return;
+            }
+            Component link = Component.text(url)
+                    .color(NamedTextColor.AQUA)
+                    .decorate(TextDecoration.UNDERLINED)
+                    .clickEvent(ClickEvent.openUrl(url));
+            Component message = plugin.languageManager().message(
+                    "command.web.link",
+                    Map.of("minutes", String.valueOf(minutes)),
+                    Map.of("url", link));
+            plugin.respond(sender, message);
+        });
+    }
+
+    private boolean requireDashboard(CommandSender sender) {
+        if (!sender.hasPermission(DashboardPermissions.DASHBOARD)) {
+            sendNoPermission(sender);
+            return false;
+        }
+        return true;
+    }
+
+    private void sendWebStatus(CommandSender sender) {
+        WebAccessManager web = plugin.webManager();
+        if (web == null) {
+            plugin.respond(sender, plugin.languageManager().message("command.web.error",
+                    Map.of("error", "web manager unavailable")));
+            return;
+        }
+        String local = web.localAddress();
+        String localText = local == null ? plugin.languageManager().plain("web.server.disabled") : local;
+        String tunnelState = plugin.languageManager().plain(
+                web.tunnelRunning() ? "web.tunnel.running" : "web.tunnel.stopped");
+        String tunnelUrl = web.tunnelUrl() == null ? "-" : web.tunnelUrl();
+        plugin.respond(sender, plugin.languageManager().message("command.web.status", Map.of(
+                "local", localText,
+                "tunnel", tunnelState,
+                "url", tunnelUrl,
+                "sessions", String.valueOf(web.activeSessions()),
+                "pending", String.valueOf(web.pendingLinks()))));
+    }
+
     private Component formatResult(UpdateResult result, Throwable error) {
         if (error != null) {
             String detail = error.getMessage() == null ? error.toString() : error.getMessage();
@@ -163,13 +288,26 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String alias, @NotNull String[] args) {
-        if (!sender.hasPermission("minevanced.admin")) {
+        boolean admin = sender.hasPermission("minevanced.admin");
+        boolean dashboard = sender.hasPermission(DashboardPermissions.DASHBOARD);
+        if (!admin && !dashboard) {
             return List.of();
         }
         if (args.length == 1) {
-            return filter(SUBCOMMANDS, args[0]);
+            if (admin) {
+                return filter(ADMIN_SUBCOMMANDS, args[0]);
+            }
+            return filter(List.of("web"), args[0]);
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("update")) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("web")) {
+            if (admin) {
+                return filter(List.of("status", "stop", "revoke"), args[1]);
+            }
+            if (dashboard) {
+                return filter(List.of("status"), args[1]);
+            }
+        }
+        if (admin && args.length == 2 && args[0].equalsIgnoreCase("update")) {
             return filter(List.of("check", "apply"), args[1]);
         }
         return List.of();

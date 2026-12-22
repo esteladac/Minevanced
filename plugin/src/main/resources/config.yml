@@ -1,4 +1,4 @@
-# Language of player-facing messages and command responses.
+# Language of player-facing messages, command responses and the dashboard.
 # Available values: en (English, default), fr (French).
 language: en
 
@@ -21,3 +21,18 @@ updater:
   auto-apply: true
   # Include pre-releases. Beta builds that require a newer bootstrap are staged for restart.
   include-prereleases: false
+
+web:
+  # Start the local dashboard web server when the plugin is enabled.
+  enabled: true
+  # Local address the dashboard HTTP server binds to. Keep 127.0.0.1 unless you know why.
+  bind-address: 127.0.0.1
+  # Local port used by the dashboard HTTP server (the tunnel forwards to it).
+  port: 8765
+  # Lifetime of a single-use dashboard link, in minutes.
+  link-ttl-minutes: 5
+  # Dashboard session lifetime (idle timeout), in minutes.
+  session-ttl-minutes: 30
+  tunnel:
+    # Cloudflare cloudflared executable (name on PATH or absolute path).
+    cloudflared-path: cloudflared

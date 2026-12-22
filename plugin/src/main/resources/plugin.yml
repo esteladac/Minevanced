@@ -5,12 +5,37 @@ api-version: '26.3'
 folia-supported: true
 authors:
   - esteladac
-description: Base plugin for Folia with GitHub auto-updates, hot-swappable core and localization.
+description: Folia plugin with GitHub auto-updates, hot-swappable core, web dashboard and localization.
 commands:
   minevanced:
     description: Manage Minevanced.
-    usage: /minevanced <version|reload|update|status>
+    usage: /minevanced <version|reload|update|status|web>
 permissions:
   minevanced.admin:
-    description: Allows managing Minevanced and receiving update notifications.
+    description: Full administrative access to Minevanced.
     default: op
+    children:
+      minevanced.dashboard: true
+      minevanced.dashboard.settings.general: true
+      minevanced.dashboard.settings.updater: true
+      minevanced.dashboard.settings.web: true
+      minevanced.dashboard.actions.reload: true
+      minevanced.dashboard.actions.update: true
+  minevanced.dashboard:
+    description: Allows generating a single-use dashboard link and opening the dashboard.
+    default: false
+  minevanced.dashboard.settings.general:
+    description: Allows viewing and editing general dashboard settings.
+    default: false
+  minevanced.dashboard.settings.updater:
+    description: Allows viewing and editing updater dashboard settings.
+    default: false
+  minevanced.dashboard.settings.web:
+    description: Allows viewing administrator web and tunnel settings in the dashboard.
+    default: false
+  minevanced.dashboard.actions.reload:
+    description: Allows triggering a configuration reload from the dashboard.
+    default: false
+  minevanced.dashboard.actions.update:
+    description: Allows checking for and applying updates from the dashboard.
+    default: false

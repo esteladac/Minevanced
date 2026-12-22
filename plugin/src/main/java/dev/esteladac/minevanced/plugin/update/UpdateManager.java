@@ -157,7 +157,7 @@ public final class UpdateManager {
         Version current = Version.parse(plugin.coreManager().currentVersion());
 
         if (latest.compareTo(current) <= 0) {
-            state = UpdateState.empty();
+            state = new UpdateState(latest.toString(), null, null, false, null);
             return CompletableFuture.completedFuture(UpdateResult.upToDate(current.toString()));
         }
 

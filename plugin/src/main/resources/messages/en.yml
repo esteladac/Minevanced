@@ -10,6 +10,7 @@ command:
     reload: '<white>/minevanced reload</white> <dark_gray>-</dark_gray> <gray>Reload configuration and languages.</gray>'
     update: '<white>/minevanced update <check|apply></white> <dark_gray>-</dark_gray> <gray>Check for or apply updates.</gray>'
     status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Show current plugin status.</gray>'
+    web: '<white>/minevanced web [status|stop|revoke]</white> <dark_gray>-</dark_gray> <gray>Open the dashboard through a tunnel.</gray>'
   version:
     response: '<gray>Plugin: <white><version></white> <dark_gray>|</dark_gray> Core: <white><core></white> <dark_gray>|</dark_gray> Core API: <white><api></white> <dark_gray>|</dark_gray> Server: <white><server></white></gray>'
   reload:
@@ -32,6 +33,21 @@ command:
     disabled: '<red>The updater is disabled in config.yml.</red>'
     busy: '<yellow>An update check or installation is already in progress.</yellow>'
     error: '<red>Update failed: <white><error></white></red>'
+  web:
+    disabled: '<red>The dashboard web server is disabled in config.yml.</red>'
+    starting: '<gray>Starting the secure tunnel and generating a single-use dashboard link...</gray>'
+    link: '<green>Single-use dashboard link (expires in <white><minutes></white> min, only the first browser to open it gets access):</green> <url>'
+    error: '<red>Could not open the dashboard: <white><error></white></red>'
+    status: '<gray>Dashboard: <white><local></white> <dark_gray>|</dark_gray> Tunnel: <white><tunnel></white> <dark_gray>|</dark_gray> URL: <white><url></white> <dark_gray>|</dark_gray> Sessions: <white><sessions></white> <dark_gray>|</dark_gray> Pending links: <white><pending></white></gray>'
+    stopped: '<green>Dashboard tunnel stopped and dashboard sessions revoked.</green>'
+    revoked: '<green>All dashboard sessions and pending links have been revoked.</green>'
+
+web:
+  server:
+    disabled: 'disabled'
+  tunnel:
+    running: 'running'
+    stopped: 'stopped'
 
 update:
   available-join: '<yellow>A new version of Minevanced is available: <white><current></white> → <green><latest></green></yellow> <gray>Use /minevanced update apply.</gray>'
