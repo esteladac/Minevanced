@@ -93,6 +93,20 @@ public final class LanguageManager {
         return prefix.append(body);
     }
 
+    public Component body(String key) {
+        return body(key, Map.of());
+    }
+
+    public Component body(String key, Map<String, String> placeholders) {
+        Snapshot current = snapshot;
+        return render(current.catalog().resolve(key), placeholders);
+    }
+
+    public Component body(String key, Map<String, String> placeholders, Map<String, Component> componentPlaceholders) {
+        Snapshot current = snapshot;
+        return render(current.catalog().resolve(key), placeholders, componentPlaceholders);
+    }
+
     public String plainMessage(String key, Map<String, String> placeholders) {
         return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(message(key, placeholders));

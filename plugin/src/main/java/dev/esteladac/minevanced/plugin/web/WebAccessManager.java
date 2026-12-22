@@ -9,7 +9,6 @@ import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import dev.esteladac.minevanced.plugin.MinevancedPlugin;
-import dev.esteladac.minevanced.plugin.config.ConfigWriter;
 import dev.esteladac.minevanced.plugin.config.Settings;
 import dev.esteladac.minevanced.plugin.config.WebSettings;
 import dev.esteladac.minevanced.plugin.update.UpdateResult;
@@ -314,12 +313,20 @@ public final class WebAccessManager {
                 throw new ApiException(exception.status(), exception.code(), exception.getMessage());
             }
             try {
-                ConfigWriter.write(plugin.getDataFolder().toPath().resolve("config.yml"), updated);
-            } catch (IOException exception) {
-                throw new ApiException(500, "config_write_failed",
-                        "Could not save config.yml: " + exception.getMessage());
+                plugin.updateSettings(updated).get(15, TimeUnit.SECONDS);
+            } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+                throw new ApiException(503, "interrupted", "Settings save was interrupted.");
+            } catch (ExecutionException exception) {
+                Throwable cause = exception.getCause();
+                String detail = cause == null || cause.getMessage() == null
+                        ? "unknown error" : cause.getMessage();
+                throw new ApiException(500,
+                        cause instanceof IOException ? "config_write_failed" : "reload_failed",
+                        "Could not save settings: " + detail);
+            } catch (TimeoutException exception) {
+                throw new ApiException(504, "reload_timeout", "Timed out waiting for settings to reload.");
             }
-            reloadOnGlobal();
         }
 
         JsonObject view = DashboardView.build(plugin.settings(), session.identity(), session.csrfToken(), runtimeInfo());

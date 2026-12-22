@@ -2,9 +2,11 @@ package dev.esteladac.minevanced.plugin;
 
 import dev.esteladac.minevanced.plugin.command.MinevancedCommand;
 import dev.esteladac.minevanced.plugin.config.ConfigLoader;
+import dev.esteladac.minevanced.plugin.config.ConfigWriter;
 import dev.esteladac.minevanced.plugin.config.Settings;
 import dev.esteladac.minevanced.plugin.core.CoreHostBridge;
 import dev.esteladac.minevanced.plugin.core.CoreManager;
+import dev.esteladac.minevanced.plugin.gui.MinevancedGui;
 import dev.esteladac.minevanced.plugin.install.JarInstaller;
 import dev.esteladac.minevanced.plugin.lang.LanguageManager;
 import dev.esteladac.minevanced.plugin.server.ServerPauseManager;
@@ -31,7 +33,9 @@ public final class MinevancedPlugin extends JavaPlugin {
     private UpdateManager updateManager;
     private WebAccessManager webManager;
     private ServerPauseManager pauseManager;
+    private MinevancedGui guiManager;
     private JarInstaller jarInstaller;
+    private final Object settingsLock = new Object();
     private Path pluginJar;
 
     @Override
@@ -57,6 +61,8 @@ public final class MinevancedPlugin extends JavaPlugin {
         }
 
         updateManager = new UpdateManager(this);
+        guiManager = new MinevancedGui(this);
+        guiManager.register();
         PluginCommand command = getCommand("minevanced");
         if (command != null) {
             MinevancedCommand executor = new MinevancedCommand(this);
@@ -120,6 +126,10 @@ public final class MinevancedPlugin extends JavaPlugin {
         return pauseManager;
     }
 
+    public MinevancedGui guiManager() {
+        return guiManager;
+    }
+
     public Path jarPath() {
         return pluginJar;
     }
@@ -146,6 +156,41 @@ public final class MinevancedPlugin extends JavaPlugin {
         if (webManager != null && previous != null && !previous.web().equals(loaded.web())) {
             getLogger().warning("Web settings changed in config.yml; restart the server to apply them.");
         }
+    }
+
+    /**
+     * Writes config.yml asynchronously and reloads the plugin on Folia's global
+     * region thread. Used by the dashboard and the GUI so edits are serialized.
+     */
+    public CompletableFuture<Void> updateSettings(Settings updated) {
+        CompletableFuture<Void> future = new CompletableFuture<>();
+        if (!isEnabled()) {
+            future.completeExceptionally(new IllegalStateException("Plugin is not enabled."));
+            return future;
+        }
+        try {
+            getServer().getAsyncScheduler().runNow(this, task -> {
+                if (!isEnabled()) {
+                    future.completeExceptionally(new IllegalStateException("Plugin is disabling."));
+                    return;
+                }
+                try {
+                    synchronized (settingsLock) {
+                        ConfigWriter.write(getDataFolder().toPath().resolve("config.yml"), updated);
+                        callOnGlobal(() -> {
+                            reloadAll();
+                            return null;
+                        }).join();
+                    }
+                    future.complete(null);
+                } catch (Throwable throwable) {
+                    future.completeExceptionally(throwable);
+                }
+            });
+        } catch (RuntimeException exception) {
+            future.completeExceptionally(exception);
+        }
+        return future;
     }
 
     /**

@@ -9,12 +9,13 @@ description: Folia plugin with GitHub auto-updates, hot-swappable core, web dash
 commands:
   minevanced:
     description: Manage Minevanced.
-    usage: /minevanced <version|reload|update|status|web>
+    usage: /minevanced <version|reload|update|status|web|gui>
 permissions:
   minevanced.admin:
     description: Full administrative access to Minevanced.
     default: op
     children:
+      minevanced.gui: true
       minevanced.dashboard: true
       minevanced.dashboard.settings.general: true
       minevanced.dashboard.settings.server: true
@@ -22,6 +23,9 @@ permissions:
       minevanced.dashboard.settings.web: true
       minevanced.dashboard.actions.reload: true
       minevanced.dashboard.actions.update: true
+  minevanced.gui:
+    description: Allows opening the Minevanced chest GUI.
+    default: false
   minevanced.dashboard:
     description: Allows generating a single-use dashboard link and opening the dashboard.
     default: false

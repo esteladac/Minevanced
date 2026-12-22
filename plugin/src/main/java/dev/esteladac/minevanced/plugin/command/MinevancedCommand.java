@@ -4,7 +4,6 @@ import dev.esteladac.minevanced.api.CoreApi;
 import dev.esteladac.minevanced.api.UpdateNotice;
 import dev.esteladac.minevanced.plugin.MinevancedPlugin;
 import dev.esteladac.minevanced.plugin.config.Settings;
-import dev.esteladac.minevanced.plugin.update.UpdateResult;
 import dev.esteladac.minevanced.plugin.update.UpdateState;
 import dev.esteladac.minevanced.plugin.web.DashboardPermissions;
 import dev.esteladac.minevanced.plugin.web.WebAccessManager;
@@ -22,10 +21,11 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public final class MinevancedCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> ADMIN_SUBCOMMANDS = List.of("version", "reload", "update", "status", "web");
+    private static final List<String> ADMIN_SUBCOMMANDS = List.of("version", "reload", "update", "status", "web", "gui");
 
     private final MinevancedPlugin plugin;
 
@@ -44,6 +44,10 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
         String subcommand = args[0].toLowerCase(Locale.ROOT);
         if (subcommand.equals("web")) {
             handleWeb(sender, args);
+            return true;
+        }
+        if (subcommand.equals("gui")) {
+            handleGui(sender);
             return true;
         }
 
@@ -65,7 +69,8 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
     private void sendHelp(CommandSender sender) {
         boolean admin = sender.hasPermission("minevanced.admin");
         boolean dashboard = sender.hasPermission(DashboardPermissions.DASHBOARD);
-        if (!admin && !dashboard) {
+        boolean gui = sender.hasPermission("minevanced.gui");
+        if (!admin && !dashboard && !gui) {
             sendNoPermission(sender);
             return;
         }
@@ -76,7 +81,29 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
             plugin.respond(sender, plugin.languageManager().message("command.help.update"));
             plugin.respond(sender, plugin.languageManager().message("command.help.status"));
         }
-        plugin.respond(sender, plugin.languageManager().message("command.help.web"));
+        if (admin || dashboard) {
+            plugin.respond(sender, plugin.languageManager().message("command.help.web"));
+        }
+        if (admin || gui) {
+            plugin.respond(sender, plugin.languageManager().message("command.help.gui"));
+        }
+    }
+
+    private void handleGui(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.respond(sender, plugin.languageManager().message("command.gui.players-only"));
+            return;
+        }
+        if (!player.hasPermission("minevanced.gui")) {
+            sendNoPermission(player);
+            return;
+        }
+        if (plugin.guiManager() == null) {
+            plugin.respond(player, plugin.languageManager().message("command.web.error",
+                    Map.of("error", "GUI manager unavailable")));
+            return;
+        }
+        plugin.guiManager().openMain(player);
     }
 
     private void sendNoPermission(CommandSender sender) {
@@ -143,13 +170,15 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
             plugin.respond(sender, plugin.languageManager().message("command.update.checking"));
             boolean download = plugin.settings().updater().autoDownload();
             plugin.updateManager().checkAsync(download, false, true)
-                    .whenComplete((result, error) -> plugin.respond(sender, formatResult(result, error)));
+                    .whenComplete((result, error) -> plugin.respond(sender,
+                            UpdateResultFormatter.format(plugin.languageManager(), result, error)));
             return;
         }
         if (action.equals("apply")) {
             plugin.respond(sender, plugin.languageManager().message("command.update.applying"));
             plugin.updateManager().checkAsync(true, true, true)
-                    .whenComplete((result, error) -> plugin.respond(sender, formatResult(result, error)));
+                    .whenComplete((result, error) -> plugin.respond(sender,
+                            UpdateResultFormatter.format(plugin.languageManager(), result, error)));
             return;
         }
         plugin.respond(sender, plugin.languageManager().message("command.usage"));
@@ -254,50 +283,27 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
                 "pending", String.valueOf(web.pendingLinks()))));
     }
 
-    private Component formatResult(UpdateResult result, Throwable error) {
-        if (error != null) {
-            String detail = error.getMessage() == null ? error.toString() : error.getMessage();
-            return plugin.languageManager().message("command.update.error", Map.of("error", detail));
-        }
-        if (result == null) {
-            return plugin.languageManager().message("command.update.error", Map.of("error", "unknown error"));
-        }
-        return switch (result.status()) {
-            case UP_TO_DATE -> plugin.languageManager().message("command.update.up-to-date",
-                    Map.of("version", valueOrUnknown(result.currentVersion())));
-            case UPDATE_AVAILABLE -> plugin.languageManager().message("command.update.available",
-                    Map.of("current", valueOrUnknown(result.currentVersion()),
-                            "latest", valueOrUnknown(result.latestVersion())));
-            case DOWNLOADED -> plugin.languageManager().message("command.update.downloaded",
-                    Map.of("version", valueOrUnknown(result.latestVersion())));
-            case APPLIED -> plugin.languageManager().message("command.update.applied",
-                    Map.of("version", valueOrUnknown(result.latestVersion())));
-            case RESTART_REQUIRED -> plugin.languageManager().message("command.update.restart-required",
-                    Map.of("version", valueOrUnknown(result.latestVersion())));
-            case DISABLED -> plugin.languageManager().message("command.update.disabled");
-            case BUSY -> plugin.languageManager().message("command.update.busy");
-            case ERROR -> plugin.languageManager().message("command.update.error",
-                    Map.of("error", valueOrUnknown(result.detail())));
-        };
-    }
-
-    private static String valueOrUnknown(String value) {
-        return value == null || value.isBlank() ? "?" : value;
-    }
-
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command,
                                       @NotNull String alias, @NotNull String[] args) {
         boolean admin = sender.hasPermission("minevanced.admin");
         boolean dashboard = sender.hasPermission(DashboardPermissions.DASHBOARD);
-        if (!admin && !dashboard) {
+        boolean gui = sender.hasPermission("minevanced.gui");
+        if (!admin && !dashboard && !gui) {
             return List.of();
         }
         if (args.length == 1) {
             if (admin) {
                 return filter(ADMIN_SUBCOMMANDS, args[0]);
             }
-            return filter(List.of("web"), args[0]);
+            List<String> available = new java.util.ArrayList<>();
+            if (dashboard) {
+                available.add("web");
+            }
+            if (gui) {
+                available.add("gui");
+            }
+            return filter(available, args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("web")) {
             if (admin) {
