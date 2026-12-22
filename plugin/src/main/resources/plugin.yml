@@ -1,0 +1,16 @@
+name: Minevanced
+version: '${version}'
+main: dev.esteladac.minevanced.plugin.MinevancedPlugin
+api-version: '26.3'
+folia-supported: true
+authors:
+  - esteladac
+description: Base plugin for Folia with GitHub auto-updates, hot-swappable core and localization.
+commands:
+  minevanced:
+    description: Manage Minevanced.
+    usage: /minevanced <version|reload|update|status>
+permissions:
+  minevanced.admin:
+    description: Allows managing Minevanced and receiving update notifications.
+    default: op

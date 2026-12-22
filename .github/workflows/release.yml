@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate tag against gradle.properties
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          TAG="${GITHUB_REF_NAME#v}"
+          echo "gradle.properties version=${VERSION}, tag=${TAG}"
+          if [ "${VERSION}" != "${TAG}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match gradle.properties version ${VERSION}"
+            exit 1
+          fi
+
+      - name: Build and test
+        run: ./gradlew clean build --no-daemon
+
+      - name: Prepare release assets
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          cp "plugin/build/libs/Minevanced-${VERSION}.jar" "Minevanced-${VERSION}.jar"
+          sha256sum "Minevanced-${VERSION}.jar" > "Minevanced-${VERSION}.jar.sha256"
+          cat "Minevanced-${VERSION}.jar.sha256"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          EXTRA_ARGS=""
+          case "${GITHUB_REF_NAME}" in
+            *-*) EXTRA_ARGS="--prerelease" ;;
+          esac
+          gh release create "${GITHUB_REF_NAME}" \
+            "Minevanced-${VERSION}.jar" \
+            "Minevanced-${VERSION}.jar.sha256" \
+            --title "Minevanced ${VERSION}" \
+            --generate-notes \
+            ${EXTRA_ARGS}

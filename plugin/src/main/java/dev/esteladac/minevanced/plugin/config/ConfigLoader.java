@@ -1,0 +1,109 @@
+package dev.esteladac.minevanced.plugin.config;
+
+import dev.esteladac.minevanced.plugin.util.YamlFiles;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+/**
+ * Reads config.yml without depending on a running Bukkit server.
+ */
+public final class ConfigLoader {
+    private ConfigLoader() {
+    }
+
+    public static Settings load(Path configFile, Logger logger) {
+        Settings defaults = Settings.defaults();
+        if (!Files.isRegularFile(configFile)) {
+            return defaults;
+        }
+
+        Map<String, Object> root;
+        try {
+            root = YamlFiles.load(configFile);
+        } catch (Exception exception) {
+            logger.warning("Could not read config.yml, using defaults: " + exception.getMessage());
+            return defaults;
+        }
+
+        Language language = defaults.language();
+        Optional<Language> parsedLanguage = Language.fromCode(string(root, "language", language.code()));
+        if (parsedLanguage.isPresent()) {
+            language = parsedLanguage.get();
+        } else {
+            logger.warning("Unknown language '" + string(root, "language", language.code())
+                    + "' in config.yml; falling back to English.");
+        }
+
+        boolean notifyAdminsOnJoin = bool(root, "notify-admins-on-join", defaults.notifyAdminsOnJoin());
+
+        UpdaterSettings updaterDefaults = UpdaterSettings.defaults();
+        boolean updaterEnabled = bool(root, "updater.enabled", updaterDefaults.enabled());
+
+        String repository = string(root, "updater.repository", updaterDefaults.repository()).trim();
+        if (!repository.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) {
+            logger.warning("Invalid updater.repository '" + repository
+                    + "' in config.yml; falling back to " + updaterDefaults.repository() + ".");
+            repository = updaterDefaults.repository();
+        }
+
+        boolean checkOnStartup = bool(root, "updater.check-on-startup", updaterDefaults.checkOnStartup());
+        int initialDelay = Math.max(0, integer(root, "updater.initial-delay-seconds", updaterDefaults.initialDelaySeconds()));
+        int interval = Math.max(1, integer(root, "updater.check-interval-minutes", updaterDefaults.checkIntervalMinutes()));
+        boolean autoDownload = bool(root, "updater.auto-download", updaterDefaults.autoDownload());
+        boolean autoApply = bool(root, "updater.auto-apply", updaterDefaults.autoApply());
+        boolean includePrereleases = bool(root, "updater.include-prereleases", updaterDefaults.includePrereleases());
+
+        UpdaterSettings updater = new UpdaterSettings(
+                updaterEnabled,
+                repository,
+                checkOnStartup,
+                initialDelay,
+                interval,
+                autoDownload,
+                autoApply,
+                includePrereleases);
+
+        return new Settings(language, notifyAdminsOnJoin, updater);
+    }
+
+    private static String string(Map<String, Object> root, String path, String fallback) {
+        Object value = YamlFiles.get(root, path);
+        return value == null ? fallback : String.valueOf(value);
+    }
+
+    private static boolean bool(Map<String, Object> root, String path, boolean fallback) {
+        Object value = YamlFiles.get(root, path);
+        if (value instanceof Boolean bool) {
+            return bool;
+        }
+        if (value == null) {
+            return fallback;
+        }
+        String raw = String.valueOf(value).trim();
+        if (raw.equalsIgnoreCase("true")) {
+            return true;
+        }
+        if (raw.equalsIgnoreCase("false")) {
+            return false;
+        }
+        return fallback;
+    }
+
+    private static int integer(Map<String, Object> root, String path, int fallback) {
+        Object value = YamlFiles.get(root, path);
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        if (value == null) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(String.valueOf(value).trim());
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+}

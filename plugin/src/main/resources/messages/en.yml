@@ -1,0 +1,42 @@
+prefix: '<gradient:#5eead4:#818cf8><bold>Minevanced</bold></gradient> <dark_gray>»</dark_gray> '
+
+command:
+  no-permission: '<red>You do not have permission to use this command.</red>'
+  usage: '<gray>Usage: <white>/minevanced <version|reload|update|status></white></gray>'
+  unknown: '<red>Unknown subcommand. Use <white>/minevanced</white> for help.</red>'
+  help:
+    header: '<gray>Minevanced commands:</gray>'
+    version: '<white>/minevanced version</white> <dark_gray>-</dark_gray> <gray>Show plugin and core versions.</gray>'
+    reload: '<white>/minevanced reload</white> <dark_gray>-</dark_gray> <gray>Reload configuration and languages.</gray>'
+    update: '<white>/minevanced update <check|apply></white> <dark_gray>-</dark_gray> <gray>Check for or apply updates.</gray>'
+    status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Show current plugin status.</gray>'
+  version:
+    response: '<gray>Plugin: <white><version></white> <dark_gray>|</dark_gray> Core: <white><core></white> <dark_gray>|</dark_gray> Core API: <white><api></white> <dark_gray>|</dark_gray> Server: <white><server></white></gray>'
+  reload:
+    success: '<green>Configuration and language files reloaded.</green>'
+    failure: '<red>Reload failed: <white><error></white></red>'
+  status:
+    response: '<gray>Language: <white><language></white> <dark_gray>|</dark_gray> Core: <white><core></white> <dark_gray>|</dark_gray> Updater: <white><updater></white> <dark_gray>|</dark_gray> Repository: <white><repository></white></gray>'
+    update-available: '<yellow>Update available: <white><latest></white> <gray>(current: <white><current></white>)</gray></yellow>'
+    update-restart: '<yellow>Update <white><latest></white> is staged and requires a server restart.</yellow>'
+    up-to-date: '<green>No update available; Minevanced is up to date.</green>'
+    error: '<red>Last update error: <white><error></white></red>'
+  update:
+    checking: '<gray>Checking GitHub for updates...</gray>'
+    applying: '<gray>Downloading and applying the latest update...</gray>'
+    up-to-date: '<green>Minevanced is already up to date (<white><version></white>).</green>'
+    available: '<yellow>Update available: <white><current></white> → <green><latest></green></yellow> <gray>Run /minevanced update apply to install it.</gray>'
+    downloaded: '<green>Update <white><version></white> downloaded and ready.</green> <gray>Run /minevanced update apply to install it.</gray>'
+    applied: '<green>Update <white><version></white> applied at runtime via hot-swap.</green>'
+    restart-required: '<yellow>Update <white><version></white> downloaded. It requires a server restart to finish applying.</yellow>'
+    disabled: '<red>The updater is disabled in config.yml.</red>'
+    busy: '<yellow>An update check or installation is already in progress.</yellow>'
+    error: '<red>Update failed: <white><error></white></red>'
+
+update:
+  available-join: '<yellow>A new version of Minevanced is available: <white><current></white> → <green><latest></green></yellow> <gray>Use /minevanced update apply.</gray>'
+  restart-required-join: '<yellow>Minevanced <white><latest></white> is downloaded and requires a server restart to finish updating.</yellow>'
+
+updater:
+  enabled: 'enabled'
+  disabled: 'disabled'

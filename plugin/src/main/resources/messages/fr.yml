@@ -1,0 +1,42 @@
+prefix: '<gradient:#5eead4:#818cf8><bold>Minevanced</bold></gradient> <dark_gray>»</dark_gray> '
+
+command:
+  no-permission: '<red>Vous n''avez pas la permission d''utiliser cette commande.</red>'
+  usage: '<gray>Utilisation : <white>/minevanced <version|reload|update|status></white></gray>'
+  unknown: '<red>Sous-commande inconnue. Utilisez <white>/minevanced</white> pour l''aide.</red>'
+  help:
+    header: '<gray>Commandes de Minevanced :</gray>'
+    version: '<white>/minevanced version</white> <dark_gray>-</dark_gray> <gray>Afficher les versions du plugin et du noyau.</gray>'
+    reload: '<white>/minevanced reload</white> <dark_gray>-</dark_gray> <gray>Recharger la configuration et les langues.</gray>'
+    update: '<white>/minevanced update <check|apply></white> <dark_gray>-</dark_gray> <gray>Vérifier ou appliquer les mises à jour.</gray>'
+    status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Afficher l''état actuel du plugin.</gray>'
+  version:
+    response: '<gray>Plugin : <white><version></white> <dark_gray>|</dark_gray> Noyau : <white><core></white> <dark_gray>|</dark_gray> API noyau : <white><api></white> <dark_gray>|</dark_gray> Serveur : <white><server></white></gray>'
+  reload:
+    success: '<green>Configuration et fichiers de langue rechargés.</green>'
+    failure: '<red>Échec du rechargement : <white><error></white></red>'
+  status:
+    response: '<gray>Langue : <white><language></white> <dark_gray>|</dark_gray> Noyau : <white><core></white> <dark_gray>|</dark_gray> Updater : <white><updater></white> <dark_gray>|</dark_gray> Dépôt : <white><repository></white></gray>'
+    update-available: '<yellow>Mise à jour disponible : <white><latest></white> <gray>(actuelle : <white><current></white>)</gray></yellow>'
+    update-restart: '<yellow>La mise à jour <white><latest></white> est prête et nécessite un redémarrage du serveur.</yellow>'
+    up-to-date: '<green>Aucune mise à jour disponible ; Minevanced est à jour.</green>'
+    error: '<red>Dernière erreur de mise à jour : <white><error></white></red>'
+  update:
+    checking: '<gray>Recherche de mises à jour sur GitHub...</gray>'
+    applying: '<gray>Téléchargement et application de la dernière mise à jour...</gray>'
+    up-to-date: '<green>Minevanced est déjà à jour (<white><version></white>).</green>'
+    available: '<yellow>Mise à jour disponible : <white><current></white> → <green><latest></green></yellow> <gray>Utilisez /minevanced update apply pour l''installer.</gray>'
+    downloaded: '<green>Mise à jour <white><version></white> téléchargée et prête.</green> <gray>Utilisez /minevanced update apply pour l''installer.</gray>'
+    applied: '<green>Mise à jour <white><version></white> appliquée à chaud.</green>'
+    restart-required: '<yellow>Mise à jour <white><version></white> téléchargée. Un redémarrage du serveur est nécessaire pour terminer l''installation.</yellow>'
+    disabled: '<red>L''updater est désactivé dans config.yml.</red>'
+    busy: '<yellow>Une vérification ou une installation de mise à jour est déjà en cours.</yellow>'
+    error: '<red>Échec de la mise à jour : <white><error></white></red>'
+
+update:
+  available-join: '<yellow>Une nouvelle version de Minevanced est disponible : <white><current></white> → <green><latest></green></yellow> <gray>Utilisez /minevanced update apply.</gray>'
+  restart-required-join: '<yellow>Minevanced <white><latest></white> est téléchargé et nécessite un redémarrage du serveur pour terminer la mise à jour.</yellow>'
+
+updater:
+  enabled: 'activé'
+  disabled: 'désactivé'

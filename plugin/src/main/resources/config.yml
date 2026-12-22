@@ -1,0 +1,23 @@
+# Language of player-facing messages and command responses.
+# Available values: en (English, default), fr (French).
+language: en
+
+# Notify administrators with minevanced.admin when they join and an update is known.
+notify-admins-on-join: true
+
+updater:
+  # Check GitHub Releases for updates and download/apply them automatically.
+  enabled: true
+  # GitHub repository in "owner/name" format. The repository must be public.
+  repository: esteladac/Minevanced
+  check-on-startup: true
+  # Delay before the startup check, in seconds.
+  initial-delay-seconds: 10
+  # Interval between automatic checks, in minutes.
+  check-interval-minutes: 360
+  # Download newer releases automatically.
+  auto-download: true
+  # Apply newer releases automatically (hot-swaps the core when possible).
+  auto-apply: true
+  # Include pre-releases. Beta builds that require a newer bootstrap are staged for restart.
+  include-prereleases: false
