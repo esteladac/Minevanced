@@ -206,7 +206,7 @@ Default permissions: `minevanced.vanish`, `minevanced.vanish.others`, `minevance
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap changes are versioned with the core API: web dashboard API 2 (0.2.0), cloudflared auto-download API 3 (0.2.1), pause-when-empty API 4 (0.3.0), chest GUI API 5 (0.4.0), violet/rose Material 3 Expressive web redesign API 6 (0.4.1), field-label translation fix API 7 (0.4.2); the optional resource-pack experiment (API 8, 0.5.0) was removed in API 9 (0.5.1), and vanish mode requires API 10 (0.6.0), so updating an older release asks for a restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap changes are versioned with the core API: web dashboard API 2 (0.2.0), cloudflared auto-download API 3 (0.2.1), pause-when-empty API 4 (0.3.0), chest GUI API 5 (0.4.0), violet/rose Material 3 Expressive web redesign API 6 (0.4.1), field-label translation fix API 7 (0.4.2); the optional resource-pack experiment (API 8, 0.5.0) was removed in API 9 (0.5.1), vanish mode requires API 10 (0.6.0) and the vanilla-style fake join/quit messages fix requires API 11 (0.6.1), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -225,9 +225,9 @@ Project layout:
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.6.1`).
+1. Update `version` in `gradle.properties` (for example `0.6.2`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.6.1 && git push origin v0.6.1`.
+3. Push a matching tag: `git tag v0.6.2 && git push origin v0.6.2`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License

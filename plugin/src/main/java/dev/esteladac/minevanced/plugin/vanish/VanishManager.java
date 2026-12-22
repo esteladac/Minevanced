@@ -196,7 +196,8 @@ public final class VanishManager implements Listener {
     }
 
     private void broadcastFakeMessage(Player target, String key) {
-        Component message = plugin.languageManager().message(key, Map.of("player", target.getName()));
+        // Fake join/quit messages must look like vanilla server messages (no plugin prefix).
+        Component message = plugin.languageManager().body(key, Map.of("player", target.getName()));
         for (Player viewer : plugin.getServer().getOnlinePlayers()) {
             if (viewer.getUniqueId().equals(target.getUniqueId())) {
                 continue;
