@@ -55,7 +55,11 @@ public final class ConfigWriter {
                   # Dashboard session lifetime (idle timeout), in minutes.
                   session-ttl-minutes: %d
                   tunnel:
-                    # Cloudflare cloudflared executable (name on PATH or absolute path).
+                    # Download the official cloudflared binary into plugins/Minevanced/tunnel/
+                    # when no usable executable is found.
+                    auto-download: %s
+                    # Cloudflare cloudflared executable (name on PATH, absolute path, or "auto"
+                    # to force the auto-downloaded binary in plugins/Minevanced/tunnel/).
                     cloudflared-path: %s
                 """.formatted(
                 settings.language().code(),
@@ -73,6 +77,7 @@ public final class ConfigWriter {
                 web.port(),
                 web.linkTtlMinutes(),
                 web.sessionTtlMinutes(),
+                web.autoDownloadCloudflared(),
                 quote(web.cloudflaredPath()));
 
         Path parent = configFile.toAbsolutePath().getParent();

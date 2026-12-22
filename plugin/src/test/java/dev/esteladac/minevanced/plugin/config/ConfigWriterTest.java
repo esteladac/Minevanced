@@ -22,7 +22,7 @@ class ConfigWriterTest {
                 Language.FR,
                 false,
                 new UpdaterSettings(false, "someone/Plugin", false, 3, 15, false, false, true),
-                new WebSettings(true, "127.0.0.1", 9001, 7, 45, "/opt/cloudflared"));
+                new WebSettings(true, "127.0.0.1", 9001, 7, 45, true, "/opt/cloudflared"));
         Path config = tempDir.resolve("config.yml");
 
         ConfigWriter.write(config, original);
@@ -49,10 +49,12 @@ class ConfigWriterTest {
                   link-ttl-minutes: 2
                   session-ttl-minutes: 10
                   tunnel:
+                    auto-download: false
                     cloudflared-path: /usr/local/bin/cloudflared
                 """);
         Settings loaded = ConfigLoader.load(config, LOGGER);
         assertFalse(loaded.web().enabled());
+        assertFalse(loaded.web().autoDownloadCloudflared());
         assertEquals(9999, loaded.web().port());
         assertEquals(2, loaded.web().linkTtlMinutes());
         assertEquals(10, loaded.web().sessionTtlMinutes());
@@ -76,6 +78,7 @@ class ConfigWriterTest {
         assertEquals(8765, loaded.web().port());
         assertEquals(1, loaded.web().linkTtlMinutes());
         assertEquals(10080, loaded.web().sessionTtlMinutes());
+        assertTrue(loaded.web().autoDownloadCloudflared());
         assertEquals("cloudflared", loaded.web().cloudflaredPath());
     }
 }

@@ -7,7 +7,7 @@ public final class CoreApi {
     /**
      * Version of the bootstrap/core contract. Must be incremented on breaking changes.
      */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
 
     public static final String CORE_PACKAGE = "dev.esteladac.minevanced.core";
     public static final String CORE_CLASS = "dev.esteladac.minevanced.core.MinevancedCoreImpl";

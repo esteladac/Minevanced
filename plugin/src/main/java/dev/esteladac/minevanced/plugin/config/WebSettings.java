@@ -6,6 +6,7 @@ public record WebSettings(
         int port,
         int linkTtlMinutes,
         int sessionTtlMinutes,
+        boolean autoDownloadCloudflared,
         String cloudflaredPath) {
 
     public static final String DEFAULT_BIND_ADDRESS = "127.0.0.1";
@@ -21,6 +22,7 @@ public record WebSettings(
                 DEFAULT_PORT,
                 DEFAULT_LINK_TTL_MINUTES,
                 DEFAULT_SESSION_TTL_MINUTES,
+                true,
                 DEFAULT_CLOUDFLARED_PATH);
     }
 }

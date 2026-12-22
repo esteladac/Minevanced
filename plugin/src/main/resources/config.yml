@@ -34,5 +34,9 @@ web:
   # Dashboard session lifetime (idle timeout), in minutes.
   session-ttl-minutes: 30
   tunnel:
-    # Cloudflare cloudflared executable (name on PATH or absolute path).
+    # Download the official cloudflared binary into plugins/Minevanced/tunnel/
+    # when no usable executable is found.
+    auto-download: true
+    # Cloudflare cloudflared executable (name on PATH, absolute path, or "auto"
+    # to force the auto-downloaded binary in plugins/Minevanced/tunnel/).
     cloudflared-path: cloudflared

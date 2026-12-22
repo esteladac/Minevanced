@@ -51,6 +51,7 @@ public final class WebAccessManager {
     private final Logger logger;
     private final AccessLinkManager links = new AccessLinkManager();
     private final CloudflaredTunnel tunnel;
+    private final CloudflaredInstaller cloudflaredInstaller;
     private final ExecutorService ioExecutor = Executors.newVirtualThreadPerTaskExecutor();
     private final ExecutorService httpExecutor = Executors.newVirtualThreadPerTaskExecutor();
     private final Object settingsLock = new Object();
@@ -65,6 +66,7 @@ public final class WebAccessManager {
         this.plugin = plugin;
         this.logger = plugin.getLogger();
         this.tunnel = new CloudflaredTunnel(logger);
+        this.cloudflaredInstaller = new CloudflaredInstaller(plugin.getDataFolder().toPath(), logger);
         this.assets = loadAssets();
     }
 
@@ -105,7 +107,12 @@ public final class WebAccessManager {
                 }
                 ensureServer();
                 WebSettings web = plugin.settings().web();
-                String tunnelUrl = tunnel.ensureStarted(web.cloudflaredPath(), boundPort);
+                String tunnelUrl = tunnel.publicUrl();
+                if (tunnelUrl == null) {
+                    Path executable = cloudflaredInstaller.resolveExecutable(
+                            web.cloudflaredPath(), web.autoDownloadCloudflared());
+                    tunnelUrl = tunnel.ensureStarted(executable.toString(), boundPort);
+                }
                 String token = links.createLink(identity, linkTtlMillis);
                 logger.info("Issued a dashboard link for " + identity.displayName()
                         + " (valid for " + web.linkTtlMinutes() + " min, single use).");

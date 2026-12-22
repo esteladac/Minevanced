@@ -13,7 +13,7 @@ Base plugin for **Folia 26.3** with:
 
 - Folia 26.3 (built against `dev.folia:folia-api:26.3.build.31-stable`).
 - Java 25 (required by the Folia 26.3 API).
-- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) on `PATH` (or configured via `web.tunnel.cloudflared-path`) for the dashboard tunnel.
+- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) is **optional**: if no executable is found, the plugin auto-downloads the official binary into `plugins/Minevanced/tunnel/` (verified with the GitHub SHA-256 digest). You can also install it on `PATH` or set `web.tunnel.cloudflared-path`.
 
 ## Installation
 
@@ -25,6 +25,7 @@ Base plugin for **Folia 26.3** with:
    - `runtime/` (versioned core jars used by the hot-swapper)
    - `updates/` (staged update jars)
    - `cache/` (GitHub release cache)
+   - `tunnel/` (auto-downloaded `cloudflared` binary and version metadata)
 
 ## Configuration
 
@@ -53,8 +54,11 @@ web:
   link-ttl-minutes: 5
   session-ttl-minutes: 30
   tunnel:
+    auto-download: true
     cloudflared-path: cloudflared
 ```
+
+`cloudflared-path` can be a command name on `PATH`, an absolute path, or `auto` to force the managed binary in `plugins/Minevanced/tunnel/`.
 
 ### Languages
 
@@ -84,12 +88,13 @@ web:
 When `web.enabled` is `true`, the plugin starts an embedded HTTP server on `web.bind-address:web.port` (loopback `127.0.0.1:8765` by default) during `onEnable`. It does **not** expose the dashboard directly to the internet.
 
 1. Run `/minevanced web` in-game or from the console.
-2. The plugin starts (or reuses) a Cloudflare Quick Tunnel with:
+2. The plugin resolves `cloudflared`: configured path / `PATH` first, otherwise (when `web.tunnel.auto-download: true`) it downloads the latest official release from `cloudflare/cloudflared` into `plugins/Minevanced/tunnel/cloudflared` (or `cloudflared.exe` on Windows), verifies the SHA-256 digest from the GitHub API, marks it executable and stores `cloudflared.version`. Supported downloads: Linux amd64/arm64/arm/386, Windows amd64/386, macOS amd64/arm64 (tar.gz extraction).
+3. The plugin starts (or reuses) a Cloudflare Quick Tunnel with:
    `cloudflared tunnel --url http://127.0.0.1:<port> --no-autoupdate`
-3. It replies with a URL of the form `https://<random>.trycloudflare.com/auth?token=<random>`.
-4. The **first browser** that opens the link consumes the token and receives an `HttpOnly`, `SameSite=Strict` session cookie, then is redirected to `/dashboard`.
-5. The token is stored hashed and is invalidated immediately. Opening the URL again (or from another browser) returns `410 Gone`.
-6. The session is bound to the browser's `User-Agent`, expires after the configured idle timeout (`web.session-ttl-minutes`), and can be ended with the **Log out** button or `/minevanced web revoke`.
+4. It replies with a URL of the form `https://<random>.trycloudflare.com/auth?token=<random>`.
+5. The **first browser** that opens the link consumes the token and receives an `HttpOnly`, `SameSite=Strict` session cookie, then is redirected to `/dashboard`.
+6. The token is stored hashed and is invalidated immediately. Opening the URL again (or from another browser) returns `410 Gone`.
+7. The session is bound to the browser's `User-Agent`, expires after the configured idle timeout (`web.session-ttl-minutes`), and can be ended with the **Log out** button, `/minevanced web revoke`, or `/minevanced web stop`.
 
 Security details:
 
@@ -100,6 +105,7 @@ Security details:
 - Request bodies are capped at 32 KiB; sessions are capped at 64 and pending links at 128.
 - The HTTP server binds to loopback unless you change `web.bind-address`.
 - If the tunnel is stopped, sessions and pending links are revoked.
+- The auto-downloaded cloudflared binary is only downloaded over HTTPS from the official GitHub release API, requires the release's `sha256:` digest, is size-limited (150 MiB max) and is written atomically inside `plugins/Minevanced/tunnel/`.
 
 ### Dashboard permissions
 
@@ -139,7 +145,7 @@ Web server settings are read-only in the dashboard; edit the `web` section in `c
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. The web dashboard was introduced with core API version 2, so updating from 0.1.0 requires this restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0) and cloudflared auto-download requires API 3 (0.2.1), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -158,9 +164,9 @@ Project layout:
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.2.1`).
+1. Update `version` in `gradle.properties` (for example `0.2.2`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.2.1 && git push origin v0.2.1`.
+3. Push a matching tag: `git tag v0.2.2 && git push origin v0.2.2`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License

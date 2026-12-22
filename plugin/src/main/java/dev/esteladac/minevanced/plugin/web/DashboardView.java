@@ -123,6 +123,8 @@ public final class DashboardView {
         fields.add(numberField("web.port", web.port(), 1, 65535));
         fields.add(numberField("web.link-ttl-minutes", web.linkTtlMinutes(), 1, 1440));
         fields.add(numberField("web.session-ttl-minutes", web.sessionTtlMinutes(), 1, 10080));
+        fields.add(field("web.tunnel.auto-download", "boolean",
+                new JsonPrimitive(web.autoDownloadCloudflared())));
         fields.add(field("web.tunnel.cloudflared-path", "text", new JsonPrimitive(web.cloudflaredPath())));
         section.add("fields", fields);
         return section;

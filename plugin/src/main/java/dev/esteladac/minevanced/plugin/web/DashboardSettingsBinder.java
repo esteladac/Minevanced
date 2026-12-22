@@ -30,6 +30,7 @@ public final class DashboardSettingsBinder {
             Map.entry("web.port", new FieldRule(DashboardPermissions.SETTINGS_WEB, true)),
             Map.entry("web.link-ttl-minutes", new FieldRule(DashboardPermissions.SETTINGS_WEB, true)),
             Map.entry("web.session-ttl-minutes", new FieldRule(DashboardPermissions.SETTINGS_WEB, true)),
+            Map.entry("web.tunnel.auto-download", new FieldRule(DashboardPermissions.SETTINGS_WEB, true)),
             Map.entry("web.tunnel.cloudflared-path", new FieldRule(DashboardPermissions.SETTINGS_WEB, true)));
 
     private DashboardSettingsBinder() {

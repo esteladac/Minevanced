@@ -101,9 +101,13 @@
                     label: 'Session idle timeout (minutes)',
                     help: 'Dashboard session expires after this idle time.'
                 },
+                'web.tunnel.auto-download': {
+                    label: 'Auto-download cloudflared',
+                    help: 'Download the official cloudflared binary into plugins/Minevanced/tunnel/ when missing.'
+                },
                 'web.tunnel.cloudflared-path': {
                     label: 'cloudflared executable',
-                    help: 'Name on PATH or absolute path to cloudflared.'
+                    help: 'Name on PATH, absolute path, or "auto" to force the managed download.'
                 }
             },
             languages: {
@@ -254,9 +258,13 @@
                     label: 'Expiration de session (minutes)',
                     help: 'La session du dashboard expire après cette inactivité.'
                 },
+                'web.tunnel.auto-download': {
+                    label: 'Téléchargement auto de cloudflared',
+                    help: 'Télécharge le binaire officiel cloudflared dans plugins/Minevanced/tunnel/ s’il est absent.'
+                },
                 'web.tunnel.cloudflared-path': {
                     label: 'Exécutable cloudflared',
-                    help: 'Nom dans le PATH ou chemin absolu vers cloudflared.'
+                    help: 'Nom dans le PATH, chemin absolu, ou "auto" pour forcer le binaire téléchargé.'
                 }
             },
             languages: {

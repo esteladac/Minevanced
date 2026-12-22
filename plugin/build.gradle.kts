@@ -26,7 +26,7 @@ tasks.jar {
         attributes(
             "Minevanced-Plugin" to "Minevanced",
             "Minevanced-Version" to project.version.toString(),
-            "Minevanced-Core-Api" to 2,
+            "Minevanced-Core-Api" to 3,
             "Implementation-Title" to "Minevanced",
             "Implementation-Version" to project.version.toString()
         )

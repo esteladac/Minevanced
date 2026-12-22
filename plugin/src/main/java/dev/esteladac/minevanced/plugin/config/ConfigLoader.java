@@ -90,6 +90,8 @@ public final class ConfigLoader {
         if (cloudflaredPath.isEmpty()) {
             cloudflaredPath = webDefaults.cloudflaredPath();
         }
+        boolean autoDownloadCloudflared = bool(root, "web.tunnel.auto-download",
+                webDefaults.autoDownloadCloudflared());
 
         WebSettings web = new WebSettings(
                 webEnabled,
@@ -97,6 +99,7 @@ public final class ConfigLoader {
                 port,
                 linkTtl,
                 sessionTtl,
+                autoDownloadCloudflared,
                 cloudflaredPath);
 
         return new Settings(language, notifyAdminsOnJoin, updater, web);
