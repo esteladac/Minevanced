@@ -18,6 +18,7 @@ public final class ConfigWriter {
         UpdaterSettings updater = settings.updater();
         WebSettings web = settings.web();
         PauseSettings pause = settings.pauseWhenEmpty();
+        ResourcePackSettings pack = settings.resourcePack();
 
         String content = """
                 # Language of player-facing messages, command responses and the dashboard.
@@ -68,6 +69,18 @@ public final class ConfigWriter {
                     # Cloudflare cloudflared executable (name on PATH, absolute path, or "auto"
                     # to force the auto-downloaded binary in plugins/Minevanced/tunnel/).
                     cloudflared-path: %s
+
+                resource-pack:
+                  # Offer the optional Minevanced resource pack (styled chest GUI) to players.
+                  enabled: %s
+                  # Send the pack offer when a player joins (players can decline).
+                  offer-on-join: %s
+                  # Keep false for an optional pack; true forces clients to accept it.
+                  force: %s
+                  # Empty = use the GitHub release asset for this Minevanced version.
+                  url: %s
+                  # Empty = use the SHA-1 bundled at build time for the release asset.
+                  sha1: %s
                 """.formatted(
                 settings.language().code(),
                 settings.notifyAdminsOnJoin(),
@@ -87,7 +100,12 @@ public final class ConfigWriter {
                 web.linkTtlMinutes(),
                 web.sessionTtlMinutes(),
                 web.autoDownloadCloudflared(),
-                quote(web.cloudflaredPath()));
+                quote(web.cloudflaredPath()),
+                pack.enabled(),
+                pack.offerOnJoin(),
+                pack.force(),
+                quote(pack.url()),
+                quote(pack.sha1()));
 
         Path parent = configFile.toAbsolutePath().getParent();
         if (parent != null) {

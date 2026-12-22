@@ -113,7 +113,8 @@ public final class DashboardSettingsBinder {
             }
         }
 
-        return new Settings(language, notifyAdminsOnJoin, pause, updater, current.web());
+        return new Settings(language, notifyAdminsOnJoin, pause, updater, current.web(),
+                current.resourcePack());
     }
 
     private static String string(JsonElement value, String key) throws ValidationException {

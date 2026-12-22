@@ -25,7 +25,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public final class MinevancedCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> ADMIN_SUBCOMMANDS = List.of("version", "reload", "update", "status", "web", "gui");
+    private static final List<String> ADMIN_SUBCOMMANDS = List.of("version", "reload", "update", "status", "web", "gui", "pack");
 
     private final MinevancedPlugin plugin;
 
@@ -50,6 +50,10 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
             handleGui(sender);
             return true;
         }
+        if (subcommand.equals("pack")) {
+            handlePack(sender);
+            return true;
+        }
 
         if (!sender.hasPermission("minevanced.admin")) {
             sendNoPermission(sender);
@@ -70,7 +74,8 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
         boolean admin = sender.hasPermission("minevanced.admin");
         boolean dashboard = sender.hasPermission(DashboardPermissions.DASHBOARD);
         boolean gui = sender.hasPermission("minevanced.gui");
-        if (!admin && !dashboard && !gui) {
+        boolean pack = sender instanceof Player;
+        if (!admin && !dashboard && !gui && !pack) {
             sendNoPermission(sender);
             return;
         }
@@ -87,6 +92,25 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
         if (admin || gui) {
             plugin.respond(sender, plugin.languageManager().message("command.help.gui"));
         }
+        if (pack) {
+            plugin.respond(sender, plugin.languageManager().message("command.help.pack"));
+        }
+    }
+
+    private void handlePack(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            plugin.respond(sender, plugin.languageManager().message("command.pack.players-only"));
+            return;
+        }
+        if (!plugin.settings().resourcePack().enabled()) {
+            plugin.respond(player, plugin.languageManager().message("command.pack.disabled"));
+            return;
+        }
+        if (plugin.resourcePackManager() == null || !plugin.resourcePackManager().offer(player)) {
+            plugin.respond(player, plugin.languageManager().message("command.pack.unavailable"));
+            return;
+        }
+        plugin.respond(player, plugin.languageManager().message("command.pack.sent"));
     }
 
     private void handleGui(CommandSender sender) {
@@ -302,6 +326,9 @@ public final class MinevancedCommand implements CommandExecutor, TabCompleter {
             }
             if (gui) {
                 available.add("gui");
+            }
+            if (sender instanceof Player) {
+                available.add("pack");
             }
             return filter(available, args[0]);
         }

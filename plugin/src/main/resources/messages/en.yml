@@ -12,8 +12,14 @@ command:
     status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Show current plugin status.</gray>'
     web: '<white>/minevanced web [status|stop|revoke]</white> <dark_gray>-</dark_gray> <gray>Open the dashboard through a tunnel.</gray>'
     gui: '<white>/minevanced gui</white> <dark_gray>-</dark_gray> <gray>Open the chest menu.</gray>'
+    pack: '<white>/minevanced pack</white> <dark_gray>-</dark_gray> <gray>Receive the optional stylish resource pack offer.</gray>'
   gui:
     players-only: '<red>The chest menu can only be opened by a player.</red>'
+  pack:
+    players-only: '<red>The resource pack can only be offered to a player.</red>'
+    disabled: '<red>The Minevanced resource pack is disabled in config.yml.</red>'
+    sent: '<green>Resource pack offer sent. Accept it to enable the styled GUI.</green>'
+    unavailable: '<red>The resource pack is not available right now. Ask an administrator to check resource-pack settings.</red>'
   version:
     response: '<gray>Plugin: <white><version></white> <dark_gray>|</dark_gray> Core: <white><core></white> <dark_gray>|</dark_gray> Core API: <white><api></white> <dark_gray>|</dark_gray> Server: <white><server></white></gray>'
   reload:
@@ -59,6 +65,9 @@ update:
 updater:
   enabled: 'enabled'
   disabled: 'disabled'
+
+resourcepack:
+  prompt: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient> <gray>Optional stylish GUI resource pack. Accept to enable custom textures; decline to keep vanilla icons.</gray>'
 
 gui:
   title:

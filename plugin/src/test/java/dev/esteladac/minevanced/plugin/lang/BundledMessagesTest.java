@@ -24,7 +24,9 @@ class BundledMessagesTest {
                 "gui.title.main", "gui.main.info.name", "gui.general.language.name",
                 "gui.general.language.lore2", "gui.server.delay.name", "gui.updater.interval.name",
                 "gui.web.note.lore1", "gui.actions.update-apply.name", "command.help.gui",
-                "command.gui.players-only"
+                "command.gui.players-only", "command.help.pack", "command.pack.players-only",
+                "command.pack.disabled", "command.pack.sent", "command.pack.unavailable",
+                "resourcepack.prompt"
         }) {
             assertTrue(english.containsKey(key), "Missing English key " + key);
             assertTrue(french.containsKey(key), "Missing French key " + key);
@@ -44,7 +46,8 @@ class BundledMessagesTest {
         for (String resource : new String[] {"messages/en.yml", "messages/fr.yml"}) {
             Map<String, String> messages = load(resource);
             for (Map.Entry<String, String> entry : messages.entrySet()) {
-                if (entry.getKey().equals("prefix") || entry.getKey().startsWith("gui.")) {
+                if (entry.getKey().equals("prefix") || entry.getKey().startsWith("gui.")
+                        || entry.getKey().equals("resourcepack.prompt")) {
                     MiniMessage.miniMessage().deserialize(entry.getValue(), resolver.build());
                 }
             }

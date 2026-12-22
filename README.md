@@ -7,6 +7,7 @@ Base plugin for **Folia 26.3** with:
 - an embedded Material 3 Expressive web dashboard (violet/rose theme) exposed through a single-use, browser-bound link and a Cloudflare Quick Tunnel,
 - permission-gated dashboard settings and actions,
 - an in-game chest GUI (`/minevanced gui`) using the same permission-gated settings and actions,
+- an optional Material 3 Expressive resource pack that restyles the chest GUI (auto-downloaded by clients that accept the prompt),
 - automatic pause of world simulation while no players are connected, with instant resume on connection,
 - English by default and an optional French translation (`language: fr`),
 - Folia-safe scheduling (`GlobalRegionScheduler` / `AsyncScheduler`).
@@ -62,6 +63,13 @@ web:
   tunnel:
     auto-download: true
     cloudflared-path: cloudflared
+
+resource-pack:
+  enabled: true
+  offer-on-join: true
+  force: false
+  url: ''
+  sha1: ''
 ```
 
 `cloudflared-path` can be a command name on `PATH`, an absolute path, or `auto` to force the managed binary in `plugins/Minevanced/tunnel/`.
@@ -78,6 +86,7 @@ web:
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/minevanced gui` | `minevanced.gui` | Open the chest GUI control panel (players only). |
+| `/minevanced pack` | — (players) | Resend the optional resource pack offer. |
 | `/minevanced web` | `minevanced.dashboard` | Start/reuse the tunnel and get a single-use dashboard link. |
 | `/minevanced web status` | `minevanced.dashboard` | Show dashboard server, tunnel and session status. |
 | `/minevanced web stop` | `minevanced.admin` | Stop the tunnel and revoke dashboard sessions/links. |
@@ -156,6 +165,26 @@ Web server settings are read-only in the dashboard; edit the `web` section in `c
 
 Every entry is gated by the same permission nodes as the web dashboard (`minevanced.dashboard.settings.*` and `minevanced.dashboard.actions.*`). Edits are written to `config.yml` and reloaded live; the GUI updates immediately and includes the same success/error feedback as the commands. The web section stays read-only and points to `config.yml`.
 
+## Optional resource pack (styled GUI)
+
+Minevanced ships an optional Material 3 Expressive resource pack:
+
+- Players receive a **non-forced** resource pack prompt on join when `resource-pack.enabled` and `resource-pack.offer-on-join` are true. Accepting makes the client download it automatically; declining keeps the vanilla fallback icons and vanilla chest look. `/minevanced pack` resends the offer at any time.
+- When loaded, the pack provides:
+  - custom violet/rose 64×64 icons for every `/minevanced gui` item (applied via custom `item_model` components only while the pack is active);
+  - a recolored violet/rose chest container background (`generic_54.png`) — this affects chest-style containers while the pack is active;
+  - a pack icon.
+- An open Minevanced GUI refreshes immediately when the pack finishes loading, and the GUI keeps working without the pack using base material icons.
+- By default `resource-pack.url` is empty (auto): the plugin points to the GitHub Release asset `Minevanced-ResourcePack-<version>.zip` for the running version, and `resource-pack.sha1` is empty (auto): it uses the SHA-1 bundled inside the plugin jar at build time. Set both values to host your own copy.
+- `resource-pack.force` defaults to `false`; keep it false to keep the pack optional.
+
+Resource pack sources live in `resourcepack/`:
+
+- `resourcepack/art/svg/*.svg` — editable vector sources for all icons and the pack icon;
+- `resourcepack/src/main/resources/` — rasterized PNGs, item model JSON definitions and `pack.mcmeta` (resource pack format 97.1 for 26.3).
+
+The build generates `plugin/build/resourcepack/Minevanced-ResourcePack-<version>.zip` and embeds its SHA-1 as `resourcepack.sha1` inside the plugin jar. The release workflow uploads the zip and its `.sha1` alongside the plugin jar and verifies the hash.
+
 ## Pause when empty
 
 `pause-when-empty` freezes world simulation when no players are online and resumes automatically when a connection arrives:
@@ -184,7 +213,7 @@ pause-when-empty:
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0), cloudflared auto-download requires API 3 (0.2.1), pause-when-empty requires API 4 (0.3.0), the chest GUI requires API 5 (0.4.0) the violet/rose Material 3 Expressive web redesign requires API 6 (0.4.1) and the field-label translation fix requires API 7 (0.4.2), so updating an older release asks for a restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0), cloudflared auto-download requires API 3 (0.2.1), pause-when-empty requires API 4 (0.3.0), the chest GUI requires API 5 (0.4.0), the violet/rose Material 3 Expressive web redesign requires API 6 (0.4.1), the field-label translation fix requires API 7 (0.4.2) and the optional resource pack / styled GUI requires API 8 (0.5.0), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -199,14 +228,15 @@ Project layout:
 
 - `api/` — stable contracts shared by the bootstrap and the hot-swappable core.
 - `core/` — core implementation loaded in a child-first `ClassLoader` (`dev.esteladac.minevanced.core.*`).
-- `plugin/` — Folia plugin bootstrap: config, languages, commands, updater, swap manager, web dashboard and tunnel.
+- `plugin/` — Folia plugin bootstrap: config, languages, commands, updater, swap manager, web dashboard, tunnel, chest GUI and resource pack manager.
+- `resourcepack/` — optional Material 3 Expressive GUI resource pack (SVG sources, textures, models, `pack.mcmeta`).
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.4.3`).
+1. Update `version` in `gradle.properties` (for example `0.5.1`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.4.3 && git push origin v0.4.3`.
-4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
+3. Push a matching tag: `git tag v0.5.1 && git push origin v0.5.1`.
+4. The `Release` GitHub Actions workflow builds, tests, publishes the plugin jar + `.sha256` and the resource pack zip + `.sha1`, then creates the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License
 

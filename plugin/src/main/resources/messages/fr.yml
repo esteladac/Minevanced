@@ -12,8 +12,14 @@ command:
     status: '<white>/minevanced status</white> <dark_gray>-</dark_gray> <gray>Afficher l''état actuel du plugin.</gray>'
     web: '<white>/minevanced web [status|stop|revoke]</white> <dark_gray>-</dark_gray> <gray>Ouvrir le dashboard via un tunnel.</gray>'
     gui: '<white>/minevanced gui</white> <dark_gray>-</dark_gray> <gray>Ouvrir le menu en coffre.</gray>'
+    pack: '<white>/minevanced pack</white> <dark_gray>-</dark_gray> <gray>Recevoir la proposition du resource pack stylé optionnel.</gray>'
   gui:
     players-only: '<red>Le menu en coffre ne peut être ouvert que par un joueur.</red>'
+  pack:
+    players-only: '<red>Le resource pack ne peut être proposé qu''à un joueur.</red>'
+    disabled: '<red>Le resource pack Minevanced est désactivé dans config.yml.</red>'
+    sent: '<green>Proposition de resource pack envoyée. Acceptez-la pour activer le GUI stylé.</green>'
+    unavailable: '<red>Le resource pack n''est pas disponible pour le moment. Demandez à un administrateur de vérifier les réglages resource-pack.</red>'
   version:
     response: '<gray>Plugin : <white><version></white> <dark_gray>|</dark_gray> Noyau : <white><core></white> <dark_gray>|</dark_gray> API noyau : <white><api></white> <dark_gray>|</dark_gray> Serveur : <white><server></white></gray>'
   reload:
@@ -59,6 +65,9 @@ update:
 updater:
   enabled: 'activé'
   disabled: 'désactivé'
+
+resourcepack:
+  prompt: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient> <gray>Resource pack GUI stylé optionnel. Acceptez pour activer les textures personnalisées ; refusez pour garder les icônes vanilla.</gray>'
 
 gui:
   title:
