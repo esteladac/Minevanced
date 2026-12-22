@@ -108,25 +108,7 @@ public final class ConfigLoader {
                 autoDownloadCloudflared,
                 cloudflaredPath);
 
-        ResourcePackSettings packDefaults = ResourcePackSettings.defaults();
-        boolean packEnabled = bool(root, "resource-pack.enabled", packDefaults.enabled());
-        boolean packOfferOnJoin = bool(root, "resource-pack.offer-on-join", packDefaults.offerOnJoin());
-        boolean packForce = bool(root, "resource-pack.force", packDefaults.force());
-        String packUrl = string(root, "resource-pack.url", packDefaults.url()).trim();
-        if (!packUrl.isEmpty() && !packUrl.startsWith("https://") && !packUrl.startsWith("http://")) {
-            logger.warning("Invalid resource-pack.url '" + packUrl
-                    + "': only http(s) URLs are supported; falling back to the release asset.");
-            packUrl = "";
-        }
-        String packSha1 = string(root, "resource-pack.sha1", packDefaults.sha1()).trim();
-        if (!packSha1.isEmpty() && !packSha1.matches("[0-9a-fA-F]{40}")) {
-            logger.warning("Invalid resource-pack.sha1 (expected 40 hex characters); using the bundled hash.");
-            packSha1 = "";
-        }
-        ResourcePackSettings resourcePack = new ResourcePackSettings(
-                packEnabled, packOfferOnJoin, packForce, packUrl, packSha1);
-
-        return new Settings(language, notifyAdminsOnJoin, pauseWhenEmpty, updater, web, resourcePack);
+        return new Settings(language, notifyAdminsOnJoin, pauseWhenEmpty, updater, web);
     }
 
     private static int clamp(int value, int minimum, int maximum) {

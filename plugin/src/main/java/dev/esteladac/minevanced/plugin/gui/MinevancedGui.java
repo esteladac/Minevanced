@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -76,30 +75,17 @@ public final class MinevancedGui implements Listener {
         Inventory inventory = plugin.getServer().createInventory(holder, SIZE,
                 plugin.languageManager().body("gui.title." + type.key()));
         holder.setInventory(inventory);
-        fill(inventory, player);
+        fill(inventory);
 
         switch (type) {
             case MAIN -> buildMain(inventory, player);
-            case GENERAL -> buildGeneral(inventory, player);
-            case SERVER -> buildServer(inventory, player);
-            case UPDATER -> buildUpdater(inventory, player);
-            case WEB -> buildWeb(inventory, player);
+            case GENERAL -> buildGeneral(inventory);
+            case SERVER -> buildServer(inventory);
+            case UPDATER -> buildUpdater(inventory);
+            case WEB -> buildWeb(inventory);
             case ACTIONS -> buildActions(inventory, player);
         }
         player.openInventory(inventory);
-    }
-
-    /**
-     * Rebuilds the currently open menu when the resource pack finishes loading
-     * so styled item models are applied immediately.
-     */
-    public void refreshOpen(Player player) {
-        if (!plugin.isEnabled() || !player.isOnline()) {
-            return;
-        }
-        if (player.getOpenInventory().getTopInventory().getHolder() instanceof GuiHolder holder) {
-            openNow(player, holder.type());
-        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -130,7 +116,7 @@ public final class MinevancedGui implements Listener {
         Settings settings = plugin.settings();
         String pausedState = serverState();
 
-        inventory.setItem(4, simpleItem(styled(player), Material.BOOK, "info",
+        inventory.setItem(4, simpleItem(Material.BOOK,
                 lang().body("gui.main.info.name", ph("version", plugin.getPluginMeta().getVersion())),
                 List.of(
                         lang().body("gui.main.info.lore1",
@@ -139,13 +125,13 @@ public final class MinevancedGui implements Listener {
                         lang().body("gui.main.info.lore3", ph("language", languageName(settings.language()))))));
 
         if (player.hasPermission(DashboardPermissions.SETTINGS_GENERAL)) {
-            place(player, inventory, 10, Material.PAPER, "general", "gui.main.general.name",
+            place(inventory, 10, Material.PAPER, "gui.main.general.name",
                     ph("language", languageName(settings.language()),
                             "value", onOff(settings.notifyAdminsOnJoin())),
                     "gui.main.general.lore1", "gui.main.general.lore2", "gui.lore.click-open");
         }
         if (player.hasPermission(DashboardPermissions.SETTINGS_SERVER)) {
-            place(player, inventory, 11, Material.CLOCK, "server", "gui.main.server.name",
+            place(inventory, 11, Material.CLOCK, "gui.main.server.name",
                     ph("value", onOff(settings.pauseWhenEmpty().enabled()),
                             "delay", String.valueOf(settings.pauseWhenEmpty().delaySeconds()),
                             "state", pausedState),
@@ -153,7 +139,7 @@ public final class MinevancedGui implements Listener {
                     "gui.lore.click-open");
         }
         if (player.hasPermission(DashboardPermissions.SETTINGS_UPDATER)) {
-            place(player, inventory, 12, Material.HOPPER, "updater", "gui.main.updater.name",
+            place(inventory, 12, Material.HOPPER, "gui.main.updater.name",
                     ph("value", onOff(settings.updater().enabled()),
                             "autodl", onOff(settings.updater().autoDownload()),
                             "autoapply", onOff(settings.updater().autoApply()),
@@ -162,7 +148,7 @@ public final class MinevancedGui implements Listener {
                     "gui.lore.click-open");
         }
         if (player.hasPermission(DashboardPermissions.SETTINGS_WEB)) {
-            place(player, inventory, 14, Material.MAP, "web", "gui.main.web.name",
+            place(inventory, 14, Material.MAP, "gui.main.web.name",
                     ph("value", onOff(settings.web().enabled()),
                             "port", String.valueOf(settings.web().port()),
                             "state", tunnelState()),
@@ -170,113 +156,107 @@ public final class MinevancedGui implements Listener {
         }
         if (player.hasPermission(DashboardPermissions.ACTIONS_RELOAD)
                 || player.hasPermission(DashboardPermissions.ACTIONS_UPDATE)) {
-            place(player, inventory, 16, Material.LEVER, "actions", "gui.main.actions.name", Map.of(),
+            place(inventory, 16, Material.LEVER, "gui.main.actions.name", Map.of(),
                     "gui.main.actions.lore1", "gui.lore.click-open");
         }
-        placeClose(player, inventory);
+        placeClose(inventory);
     }
 
-    private void buildGeneral(Inventory inventory, Player player) {
+    private void buildGeneral(Inventory inventory) {
         Settings settings = plugin.settings();
-        place(player, inventory, 10, Material.PAPER, "language", "gui.general.language.name",
+        place(inventory, 10, Material.PAPER, "gui.general.language.name",
                 ph("language", languageName(settings.language())),
                 "gui.general.language.lore1", "gui.general.language.lore2");
-        place(player, inventory, 12, toggleMaterial(settings.notifyAdminsOnJoin()), "notify",
-                "gui.general.notify.name",
+        place(inventory, 12, toggleMaterial(settings.notifyAdminsOnJoin()), "gui.general.notify.name",
                 ph("value", onOff(settings.notifyAdminsOnJoin())),
                 "gui.general.notify.lore1", "gui.general.notify.lore2");
-        placeNavigation(player, inventory);
+        placeNavigation(inventory);
     }
 
-    private void buildServer(Inventory inventory, Player player) {
+    private void buildServer(Inventory inventory) {
         PauseSettings pause = plugin.settings().pauseWhenEmpty();
-        place(player, inventory, 10, toggleMaterial(pause.enabled()), "pause", "gui.server.pause.name",
+        place(inventory, 10, toggleMaterial(pause.enabled()), "gui.server.pause.name",
                 ph("value", onOff(pause.enabled())),
                 "gui.server.pause.lore1", "gui.server.pause.lore2");
-        place(player, inventory, 12, Material.REPEATER, "timer", "gui.server.delay.name",
+        place(inventory, 12, Material.REPEATER, "gui.server.delay.name",
                 ph("delay", String.valueOf(pause.delaySeconds())),
                 "gui.server.delay.lore1", "gui.server.delay.lore2");
-        place(player, inventory, 14, Material.COMPASS, "power", "gui.server.state.name",
+        place(inventory, 14, Material.COMPASS, "gui.server.state.name",
                 ph("state", serverState()),
                 "gui.server.state.lore1");
-        placeNavigation(player, inventory);
+        placeNavigation(inventory);
     }
 
-    private void buildUpdater(Inventory inventory, Player player) {
+    private void buildUpdater(Inventory inventory) {
         UpdaterSettings updater = plugin.settings().updater();
-        place(player, inventory, 10, toggleMaterial(updater.enabled()), "power", "gui.updater.enabled.name",
+        place(inventory, 10, toggleMaterial(updater.enabled()), "gui.updater.enabled.name",
                 ph("value", onOff(updater.enabled())),
                 "gui.updater.enabled.lore1", "gui.updater.enabled.lore2");
-        place(player, inventory, 11, toggleMaterial(updater.checkOnStartup()), "startup",
-                "gui.updater.check-on-startup.name",
+        place(inventory, 11, toggleMaterial(updater.checkOnStartup()), "gui.updater.check-on-startup.name",
                 ph("value", onOff(updater.checkOnStartup())),
                 "gui.updater.check-on-startup.lore1", "gui.updater.check-on-startup.lore2");
-        place(player, inventory, 12, toggleMaterial(updater.autoDownload()), "download",
-                "gui.updater.auto-download.name",
+        place(inventory, 12, toggleMaterial(updater.autoDownload()), "gui.updater.auto-download.name",
                 ph("value", onOff(updater.autoDownload())),
                 "gui.updater.auto-download.lore1", "gui.updater.auto-download.lore2");
-        place(player, inventory, 13, toggleMaterial(updater.autoApply()), "apply",
-                "gui.updater.auto-apply.name",
+        place(inventory, 13, toggleMaterial(updater.autoApply()), "gui.updater.auto-apply.name",
                 ph("value", onOff(updater.autoApply())),
                 "gui.updater.auto-apply.lore1", "gui.updater.auto-apply.lore2");
-        place(player, inventory, 14, toggleMaterial(updater.includePrereleases()), "flask",
-                "gui.updater.include-prereleases.name",
+        place(inventory, 14, toggleMaterial(updater.includePrereleases()), "gui.updater.include-prereleases.name",
                 ph("value", onOff(updater.includePrereleases())),
                 "gui.updater.include-prereleases.lore1", "gui.updater.include-prereleases.lore2");
-        place(player, inventory, 15, Material.CLOCK, "timer", "gui.updater.initial-delay.name",
+        place(inventory, 15, Material.CLOCK, "gui.updater.initial-delay.name",
                 ph("delay", String.valueOf(updater.initialDelaySeconds())),
                 "gui.updater.initial-delay.lore1", "gui.updater.initial-delay.lore2");
-        place(player, inventory, 16, Material.COMPASS, "timer", "gui.updater.interval.name",
+        place(inventory, 16, Material.COMPASS, "gui.updater.interval.name",
                 ph("minutes", String.valueOf(updater.checkIntervalMinutes())),
                 "gui.updater.interval.lore1", "gui.updater.interval.lore2");
-        place(player, inventory, 21, Material.NAME_TAG, "repo", "gui.updater.repository.name",
+        place(inventory, 21, Material.NAME_TAG, "gui.updater.repository.name",
                 ph("repo", updater.repository()),
                 "gui.updater.repository.lore1", "gui.updater.repository.lore2");
-        placeNavigation(player, inventory);
+        placeNavigation(inventory);
     }
 
-    private void buildWeb(Inventory inventory, Player player) {
+    private void buildWeb(Inventory inventory) {
         WebSettings web = plugin.settings().web();
-        place(player, inventory, 10, toggleMaterial(web.enabled()), "web", "gui.web.enabled.name",
+        place(inventory, 10, toggleMaterial(web.enabled()), "gui.web.enabled.name",
                 ph("value", onOff(web.enabled())), "gui.web.enabled.lore1");
-        place(player, inventory, 11, Material.COMPASS, "server", "gui.web.address.name",
+        place(inventory, 11, Material.COMPASS, "gui.web.address.name",
                 ph("address", web.bindAddress(), "port", String.valueOf(web.port())),
                 "gui.web.address.lore1");
-        place(player, inventory, 12, Material.CLOCK, "timer", "gui.web.ttl.name",
+        place(inventory, 12, Material.CLOCK, "gui.web.ttl.name",
                 ph("link", String.valueOf(web.linkTtlMinutes()),
                         "session", String.valueOf(web.sessionTtlMinutes())),
                 "gui.web.ttl.lore1");
-        place(player, inventory, 13, toggleMaterial(web.autoDownloadCloudflared()), "download",
-                "gui.web.cloudflared-auto.name",
+        place(inventory, 13, toggleMaterial(web.autoDownloadCloudflared()), "gui.web.cloudflared-auto.name",
                 ph("value", onOff(web.autoDownloadCloudflared())), "gui.web.cloudflared-auto.lore1");
-        place(player, inventory, 14, Material.NAME_TAG, "download", "gui.web.cloudflared-path.name",
+        place(inventory, 14, Material.NAME_TAG, "gui.web.cloudflared-path.name",
                 ph("path", web.cloudflaredPath()), "gui.web.cloudflared-path.lore1");
         String tunnelUrl = plugin.webManager() == null || plugin.webManager().tunnelUrl() == null
                 ? "-" : plugin.webManager().tunnelUrl();
-        place(player, inventory, 15, Material.ENDER_EYE, "tunnel", "gui.web.tunnel.name",
+        place(inventory, 15, Material.ENDER_EYE, "gui.web.tunnel.name",
                 ph("state", tunnelState(), "url", tunnelUrl), "gui.web.tunnel.lore1");
         int sessions = plugin.webManager() == null ? 0 : plugin.webManager().activeSessions();
         int pending = plugin.webManager() == null ? 0 : plugin.webManager().pendingLinks();
-        place(player, inventory, 16, Material.BOOK, "sessions", "gui.web.sessions.name",
+        place(inventory, 16, Material.BOOK, "gui.web.sessions.name",
                 ph("sessions", String.valueOf(sessions), "pending", String.valueOf(pending)),
                 "gui.web.sessions.lore1");
-        place(player, inventory, 17, Material.PAPER, "note", "gui.web.note.name", Map.of(),
+        place(inventory, 17, Material.PAPER, "gui.web.note.name", Map.of(),
                 "gui.web.note.lore1", "gui.lore.read-only");
-        placeNavigation(player, inventory);
+        placeNavigation(inventory);
     }
 
     private void buildActions(Inventory inventory, Player player) {
         if (player.hasPermission(DashboardPermissions.ACTIONS_RELOAD)) {
-            place(player, inventory, 10, Material.REDSTONE, "reload", "gui.actions.reload.name", Map.of(),
+            place(inventory, 10, Material.REDSTONE, "gui.actions.reload.name", Map.of(),
                     "gui.actions.reload.lore1");
         }
         if (player.hasPermission(DashboardPermissions.ACTIONS_UPDATE)) {
-            place(player, inventory, 12, Material.CLOCK, "check", "gui.actions.update-check.name", Map.of(),
+            place(inventory, 12, Material.CLOCK, "gui.actions.update-check.name", Map.of(),
                     "gui.actions.update-check.lore1");
-            place(player, inventory, 14, Material.EMERALD, "apply", "gui.actions.update-apply.name", Map.of(),
+            place(inventory, 14, Material.EMERALD, "gui.actions.update-apply.name", Map.of(),
                     "gui.actions.update-apply.lore1");
         }
-        placeNavigation(player, inventory);
+        placeNavigation(inventory);
     }
 
     private void handleClick(Player player, MenuType type, int slot, ClickType click) {
@@ -341,12 +321,10 @@ public final class MinevancedGui implements Listener {
         if (slot == 10) {
             Language next = settings.language() == Language.EN ? Language.FR : Language.EN;
             saveSettings(player, new Settings(next, settings.notifyAdminsOnJoin(),
-                    settings.pauseWhenEmpty(), settings.updater(), settings.web(), settings.resourcePack()),
-                    MenuType.GENERAL);
+                    settings.pauseWhenEmpty(), settings.updater(), settings.web()), MenuType.GENERAL);
         } else if (slot == 12) {
             saveSettings(player, new Settings(settings.language(), !settings.notifyAdminsOnJoin(),
-                    settings.pauseWhenEmpty(), settings.updater(), settings.web(), settings.resourcePack()),
-                    MenuType.GENERAL);
+                    settings.pauseWhenEmpty(), settings.updater(), settings.web()), MenuType.GENERAL);
         }
     }
 
@@ -525,12 +503,12 @@ public final class MinevancedGui implements Listener {
 
     private static Settings withPause(Settings settings, PauseSettings pause) {
         return new Settings(settings.language(), settings.notifyAdminsOnJoin(), pause,
-                settings.updater(), settings.web(), settings.resourcePack());
+                settings.updater(), settings.web());
     }
 
     private static Settings withUpdater(Settings settings, UpdaterSettings updater) {
         return new Settings(settings.language(), settings.notifyAdminsOnJoin(),
-                settings.pauseWhenEmpty(), updater, settings.web(), settings.resourcePack());
+                settings.pauseWhenEmpty(), updater, settings.web());
     }
 
     private static UpdaterSettings copyUpdater(UpdaterSettings u, boolean enabled, boolean checkOnStartup,
@@ -548,43 +526,35 @@ public final class MinevancedGui implements Listener {
         return cause.getMessage() == null ? cause.toString() : cause.getMessage();
     }
 
-    private void fill(Inventory inventory, Player player) {
-        ItemStack filler = simpleItem(styled(player), Material.PURPLE_STAINED_GLASS_PANE, "filler",
-                Component.empty(), List.of());
+    private void fill(Inventory inventory) {
+        ItemStack filler = simpleItem(Material.PURPLE_STAINED_GLASS_PANE, Component.empty(), List.of());
         for (int i = 0; i < inventory.getSize(); i++) {
             inventory.setItem(i, filler.clone());
         }
     }
 
-    private void placeNavigation(Player player, Inventory inventory) {
-        place(player, inventory, SLOT_BACK, Material.ARROW, "back", "gui.item.back", Map.of(),
-                "gui.lore.back");
-        placeClose(player, inventory);
+    private void placeNavigation(Inventory inventory) {
+        place(inventory, SLOT_BACK, Material.ARROW, "gui.item.back", Map.of(), "gui.lore.back");
+        placeClose(inventory);
     }
 
-    private void placeClose(Player player, Inventory inventory) {
-        place(player, inventory, SLOT_CLOSE, Material.BARRIER, "close", "gui.item.close", Map.of(),
-                "gui.lore.close");
+    private void placeClose(Inventory inventory) {
+        place(inventory, SLOT_CLOSE, Material.BARRIER, "gui.item.close", Map.of(), "gui.lore.close");
     }
 
-    private void place(Player player, Inventory inventory, int slot, Material material, String icon,
-                       String nameKey, Map<String, String> placeholders, String... loreKeys) {
+    private void place(Inventory inventory, int slot, Material material, String nameKey,
+                       Map<String, String> placeholders, String... loreKeys) {
         List<Component> lore = new ArrayList<>();
         for (String loreKey : loreKeys) {
             lore.add(lang().body(loreKey, placeholders));
         }
-        inventory.setItem(slot, simpleItem(styled(player), material, icon,
-                lang().body(nameKey, placeholders), lore));
+        inventory.setItem(slot, simpleItem(material, lang().body(nameKey, placeholders), lore));
     }
 
-    private ItemStack simpleItem(boolean styled, Material material, String icon,
-                                 Component name, List<Component> lore) {
+    private static ItemStack simpleItem(Material material, Component name, List<Component> lore) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
-            if (styled && icon != null) {
-                meta.setItemModel(new NamespacedKey(plugin, "gui_" + icon));
-            }
             if (name != null) {
                 meta.displayName(name);
             }
@@ -594,10 +564,6 @@ public final class MinevancedGui implements Listener {
             stack.setItemMeta(meta);
         }
         return stack;
-    }
-
-    private boolean styled(Player player) {
-        return plugin.resourcePackManager() != null && plugin.resourcePackManager().isPackActive(player);
     }
 
     private static Material toggleMaterial(boolean enabled) {

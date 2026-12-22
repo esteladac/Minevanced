@@ -9,7 +9,7 @@ description: Folia plugin with GitHub auto-updates, hot-swappable core, web dash
 commands:
   minevanced:
     description: Manage Minevanced.
-    usage: /minevanced <version|reload|update|status|web|gui|pack>
+    usage: /minevanced <version|reload|update|status|web|gui>
 permissions:
   minevanced.admin:
     description: Full administrative access to Minevanced.

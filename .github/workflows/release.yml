@@ -43,10 +43,6 @@ jobs:
           cp "plugin/build/libs/Minevanced-${VERSION}.jar" "Minevanced-${VERSION}.jar"
           sha256sum "Minevanced-${VERSION}.jar" > "Minevanced-${VERSION}.jar.sha256"
           cat "Minevanced-${VERSION}.jar.sha256"
-          cp "plugin/build/resourcepack/Minevanced-ResourcePack-${VERSION}.zip" "Minevanced-ResourcePack-${VERSION}.zip"
-          sha1sum "Minevanced-ResourcePack-${VERSION}.zip" > "Minevanced-ResourcePack-${VERSION}.zip.sha1"
-          cat "Minevanced-ResourcePack-${VERSION}.zip.sha1"
-          test "$(cut -d' ' -f1 "Minevanced-ResourcePack-${VERSION}.zip.sha1")" = "$(cat plugin/build/generated/resourcepack/resourcepack.sha1)"
 
       - name: Publish GitHub release
         env:
@@ -60,8 +56,6 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             "Minevanced-${VERSION}.jar" \
             "Minevanced-${VERSION}.jar.sha256" \
-            "Minevanced-ResourcePack-${VERSION}.zip" \
-            "Minevanced-ResourcePack-${VERSION}.zip.sha1" \
             --title "Minevanced ${VERSION}" \
             --generate-notes \
             ${EXTRA_ARGS}

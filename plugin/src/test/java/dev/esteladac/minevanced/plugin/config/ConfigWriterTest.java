@@ -23,9 +23,7 @@ class ConfigWriterTest {
                 false,
                 new PauseSettings(false, 5),
                 new UpdaterSettings(false, "someone/Plugin", false, 3, 15, false, false, true),
-                new WebSettings(true, "127.0.0.1", 9001, 7, 45, true, "/opt/cloudflared"),
-                new ResourcePackSettings(true, false, true, "https://example.invalid/pack.zip",
-                        "0123456789abcdef0123456789abcdef01234567"));
+                new WebSettings(true, "127.0.0.1", 9001, 7, 45, true, "/opt/cloudflared"));
         Path config = tempDir.resolve("config.yml");
 
         ConfigWriter.write(config, original);
@@ -45,10 +43,6 @@ class ConfigWriterTest {
         assertEquals(PauseSettings.defaults(), defaults.pauseWhenEmpty());
         assertTrue(defaults.pauseWhenEmpty().enabled());
         assertEquals(1, defaults.pauseWhenEmpty().delaySeconds());
-        assertEquals(ResourcePackSettings.defaults(), defaults.resourcePack());
-        assertTrue(defaults.resourcePack().enabled());
-        assertTrue(defaults.resourcePack().offerOnJoin());
-        assertFalse(defaults.resourcePack().force());
 
         Path config = tempDir.resolve("web.yml");
         Files.writeString(config, """
@@ -91,6 +85,5 @@ class ConfigWriterTest {
         assertTrue(loaded.web().autoDownloadCloudflared());
         assertEquals("cloudflared", loaded.web().cloudflaredPath());
         assertEquals(PauseSettings.defaults(), loaded.pauseWhenEmpty());
-        assertEquals(ResourcePackSettings.defaults(), loaded.resourcePack());
     }
 }

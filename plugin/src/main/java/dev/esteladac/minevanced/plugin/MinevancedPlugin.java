@@ -9,7 +9,6 @@ import dev.esteladac.minevanced.plugin.core.CoreManager;
 import dev.esteladac.minevanced.plugin.gui.MinevancedGui;
 import dev.esteladac.minevanced.plugin.install.JarInstaller;
 import dev.esteladac.minevanced.plugin.lang.LanguageManager;
-import dev.esteladac.minevanced.plugin.resourcepack.ResourcePackManager;
 import dev.esteladac.minevanced.plugin.server.ServerPauseManager;
 import dev.esteladac.minevanced.plugin.update.UpdateManager;
 import dev.esteladac.minevanced.plugin.web.WebAccessManager;
@@ -34,7 +33,6 @@ public final class MinevancedPlugin extends JavaPlugin {
     private UpdateManager updateManager;
     private WebAccessManager webManager;
     private ServerPauseManager pauseManager;
-    private ResourcePackManager resourcePackManager;
     private MinevancedGui guiManager;
     private JarInstaller jarInstaller;
     private final Object settingsLock = new Object();
@@ -63,8 +61,6 @@ public final class MinevancedPlugin extends JavaPlugin {
         }
 
         updateManager = new UpdateManager(this);
-        resourcePackManager = new ResourcePackManager(this);
-        resourcePackManager.register();
         guiManager = new MinevancedGui(this);
         guiManager.register();
         PluginCommand command = getCommand("minevanced");
@@ -132,10 +128,6 @@ public final class MinevancedPlugin extends JavaPlugin {
 
     public MinevancedGui guiManager() {
         return guiManager;
-    }
-
-    public ResourcePackManager resourcePackManager() {
-        return resourcePackManager;
     }
 
     public Path jarPath() {

@@ -5,8 +5,7 @@ public record Settings(
         boolean notifyAdminsOnJoin,
         PauseSettings pauseWhenEmpty,
         UpdaterSettings updater,
-        WebSettings web,
-        ResourcePackSettings resourcePack) {
+        WebSettings web) {
 
     public static Settings defaults() {
         return new Settings(
@@ -14,7 +13,6 @@ public record Settings(
                 true,
                 PauseSettings.defaults(),
                 UpdaterSettings.defaults(),
-                WebSettings.defaults(),
-                ResourcePackSettings.defaults());
+                WebSettings.defaults());
     }
 }

@@ -46,15 +46,3 @@ web:
     # Cloudflare cloudflared executable (name on PATH, absolute path, or "auto"
     # to force the auto-downloaded binary in plugins/Minevanced/tunnel/).
     cloudflared-path: cloudflared
-
-resource-pack:
-  # Offer the optional Minevanced resource pack (styled chest GUI) to players.
-  enabled: true
-  # Send the pack offer when a player joins (players can decline).
-  offer-on-join: true
-  # Keep false for an optional pack; true forces clients to accept it.
-  force: false
-  # Empty = use the GitHub release asset for this Minevanced version.
-  url: ''
-  # Empty = use the SHA-1 bundled at build time for the release asset.
-  sha1: ''
