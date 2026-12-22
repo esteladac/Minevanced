@@ -7,6 +7,7 @@ dependencies {
 
 tasks.processResources {
     val version = project.version.toString()
+    inputs.property("version", version)
     filesMatching("plugin.yml") {
         expand("version" to version)
     }
@@ -26,7 +27,7 @@ tasks.jar {
         attributes(
             "Minevanced-Plugin" to "Minevanced",
             "Minevanced-Version" to project.version.toString(),
-            "Minevanced-Core-Api" to 3,
+            "Minevanced-Core-Api" to 4,
             "Implementation-Title" to "Minevanced",
             "Implementation-Version" to project.version.toString()
         )

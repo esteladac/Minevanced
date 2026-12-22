@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.esteladac.minevanced.plugin.config.Language;
+import dev.esteladac.minevanced.plugin.config.PauseSettings;
 import dev.esteladac.minevanced.plugin.config.Settings;
 import dev.esteladac.minevanced.plugin.config.UpdaterSettings;
 import java.util.Map;
@@ -17,6 +18,8 @@ public final class DashboardSettingsBinder {
     private static final Map<String, FieldRule> FIELDS = Map.ofEntries(
             Map.entry("language", new FieldRule(DashboardPermissions.SETTINGS_GENERAL, false)),
             Map.entry("notify-admins-on-join", new FieldRule(DashboardPermissions.SETTINGS_GENERAL, false)),
+            Map.entry("pause-when-empty.enabled", new FieldRule(DashboardPermissions.SETTINGS_SERVER, false)),
+            Map.entry("pause-when-empty.delay-seconds", new FieldRule(DashboardPermissions.SETTINGS_SERVER, false)),
             Map.entry("updater.enabled", new FieldRule(DashboardPermissions.SETTINGS_UPDATER, false)),
             Map.entry("updater.repository", new FieldRule(DashboardPermissions.SETTINGS_UPDATER, false)),
             Map.entry("updater.check-on-startup", new FieldRule(DashboardPermissions.SETTINGS_UPDATER, false)),
@@ -40,6 +43,7 @@ public final class DashboardSettingsBinder {
             throws ValidationException {
         Language language = current.language();
         boolean notifyAdminsOnJoin = current.notifyAdminsOnJoin();
+        PauseSettings pause = current.pauseWhenEmpty();
         UpdaterSettings updater = current.updater();
 
         for (Map.Entry<String, JsonElement> entry : values.entrySet()) {
@@ -63,6 +67,9 @@ public final class DashboardSettingsBinder {
                             new ValidationException(400, "invalid_value", "Language must be 'en' or 'fr'."));
                 }
                 case "notify-admins-on-join" -> notifyAdminsOnJoin = bool(value, key);
+                case "pause-when-empty.enabled" -> pause = new PauseSettings(bool(value, key), pause.delaySeconds());
+                case "pause-when-empty.delay-seconds" -> pause = new PauseSettings(
+                        pause.enabled(), integer(value, key, 1, 86400));
                 case "updater.enabled" -> updater = new UpdaterSettings(
                         bool(value, key), updater.repository(), updater.checkOnStartup(),
                         updater.initialDelaySeconds(), updater.checkIntervalMinutes(),
@@ -106,7 +113,7 @@ public final class DashboardSettingsBinder {
             }
         }
 
-        return new Settings(language, notifyAdminsOnJoin, updater, current.web());
+        return new Settings(language, notifyAdminsOnJoin, pause, updater, current.web());
     }
 
     private static String string(JsonElement value, String key) throws ValidationException {

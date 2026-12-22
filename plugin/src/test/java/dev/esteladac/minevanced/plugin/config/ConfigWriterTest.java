@@ -21,6 +21,7 @@ class ConfigWriterTest {
         Settings original = new Settings(
                 Language.FR,
                 false,
+                new PauseSettings(false, 5),
                 new UpdaterSettings(false, "someone/Plugin", false, 3, 15, false, false, true),
                 new WebSettings(true, "127.0.0.1", 9001, 7, 45, true, "/opt/cloudflared"));
         Path config = tempDir.resolve("config.yml");
@@ -39,6 +40,9 @@ class ConfigWriterTest {
         Settings defaults = ConfigLoader.load(tempDir.resolve("absent.yml"), LOGGER);
         assertEquals(WebSettings.defaults(), defaults.web());
         assertTrue(defaults.web().enabled());
+        assertEquals(PauseSettings.defaults(), defaults.pauseWhenEmpty());
+        assertTrue(defaults.pauseWhenEmpty().enabled());
+        assertEquals(1, defaults.pauseWhenEmpty().delaySeconds());
 
         Path config = tempDir.resolve("web.yml");
         Files.writeString(config, """
@@ -80,5 +84,6 @@ class ConfigWriterTest {
         assertEquals(10080, loaded.web().sessionTtlMinutes());
         assertTrue(loaded.web().autoDownloadCloudflared());
         assertEquals("cloudflared", loaded.web().cloudflaredPath());
+        assertEquals(PauseSettings.defaults(), loaded.pauseWhenEmpty());
     }
 }

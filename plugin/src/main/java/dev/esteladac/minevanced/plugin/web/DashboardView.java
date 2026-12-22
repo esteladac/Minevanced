@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.esteladac.minevanced.plugin.config.PauseSettings;
 import dev.esteladac.minevanced.plugin.config.Settings;
 import dev.esteladac.minevanced.plugin.config.UpdaterSettings;
 import dev.esteladac.minevanced.plugin.config.WebSettings;
@@ -33,6 +34,9 @@ public final class DashboardView {
         JsonArray sections = new JsonArray();
         if (identity.has(DashboardPermissions.SETTINGS_GENERAL)) {
             sections.add(generalSection(settings));
+        }
+        if (identity.has(DashboardPermissions.SETTINGS_SERVER)) {
+            sections.add(serverSection(settings.pauseWhenEmpty()));
         }
         if (identity.has(DashboardPermissions.SETTINGS_UPDATER)) {
             sections.add(updaterSection(settings.updater()));
@@ -68,6 +72,7 @@ public final class DashboardView {
         putNullable(runtimeObject, "tunnelUrl", runtime.tunnelUrl());
         runtimeObject.addProperty("activeSessions", runtime.activeSessions());
         runtimeObject.addProperty("pendingLinks", runtime.pendingLinks());
+        runtimeObject.addProperty("serverPaused", runtime.serverPaused());
         root.add("runtime", runtimeObject);
 
         return root;
@@ -88,6 +93,18 @@ public final class DashboardView {
 
         fields.add(field("notify-admins-on-join", "boolean",
                 new JsonPrimitive(settings.notifyAdminsOnJoin())));
+        section.add("fields", fields);
+        return section;
+    }
+
+    private static JsonObject serverSection(PauseSettings pause) {
+        JsonObject section = new JsonObject();
+        section.addProperty("id", "server");
+        section.addProperty("editable", true);
+
+        JsonArray fields = new JsonArray();
+        fields.add(field("pause-when-empty.enabled", "boolean", new JsonPrimitive(pause.enabled())));
+        fields.add(numberField("pause-when-empty.delay-seconds", pause.delaySeconds(), 1, 86400));
         section.add("fields", fields);
         return section;
     }
@@ -170,6 +187,7 @@ public final class DashboardView {
             boolean tunnelRunning,
             String tunnelUrl,
             int activeSessions,
-            int pendingLinks) {
+            int pendingLinks,
+            boolean serverPaused) {
     }
 }

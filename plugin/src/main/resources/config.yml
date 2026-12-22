@@ -5,6 +5,12 @@ language: en
 # Notify administrators with minevanced.admin when they join and an update is known.
 notify-admins-on-join: true
 
+pause-when-empty:
+  # Freeze world simulation while no players are connected, and resume when someone connects.
+  enabled: true
+  # Seconds without players before pausing world simulation (minimum 1).
+  delay-seconds: 1
+
 updater:
   # Check GitHub Releases for updates and download/apply them automatically.
   enabled: true

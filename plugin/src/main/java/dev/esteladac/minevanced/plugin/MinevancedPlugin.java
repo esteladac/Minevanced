@@ -7,6 +7,7 @@ import dev.esteladac.minevanced.plugin.core.CoreHostBridge;
 import dev.esteladac.minevanced.plugin.core.CoreManager;
 import dev.esteladac.minevanced.plugin.install.JarInstaller;
 import dev.esteladac.minevanced.plugin.lang.LanguageManager;
+import dev.esteladac.minevanced.plugin.server.ServerPauseManager;
 import dev.esteladac.minevanced.plugin.update.UpdateManager;
 import dev.esteladac.minevanced.plugin.web.WebAccessManager;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
@@ -29,6 +30,7 @@ public final class MinevancedPlugin extends JavaPlugin {
     private CoreManager coreManager;
     private UpdateManager updateManager;
     private WebAccessManager webManager;
+    private ServerPauseManager pauseManager;
     private JarInstaller jarInstaller;
     private Path pluginJar;
 
@@ -69,6 +71,10 @@ public final class MinevancedPlugin extends JavaPlugin {
         webManager = new WebAccessManager(this);
         webManager.start();
 
+        pauseManager = new ServerPauseManager(this);
+        pauseManager.registerListener();
+        pauseManager.apply(settings.pauseWhenEmpty());
+
         getLogger().info("Minevanced enabled (bootstrap " + getPluginMeta().getVersion()
                 + ", core " + coreManager.currentVersion() + ", language " + settings.language().code() + ").");
     }
@@ -83,6 +89,9 @@ public final class MinevancedPlugin extends JavaPlugin {
         }
         if (coreManager != null) {
             coreManager.shutdown();
+        }
+        if (pauseManager != null) {
+            pauseManager.shutdown();
         }
         getLogger().info("Minevanced disabled.");
     }
@@ -107,6 +116,10 @@ public final class MinevancedPlugin extends JavaPlugin {
         return webManager;
     }
 
+    public ServerPauseManager pauseManager() {
+        return pauseManager;
+    }
+
     public Path jarPath() {
         return pluginJar;
     }
@@ -126,6 +139,9 @@ public final class MinevancedPlugin extends JavaPlugin {
         }
         if (coreManager != null) {
             coreManager.reloadCore();
+        }
+        if (pauseManager != null) {
+            pauseManager.apply(loaded.pauseWhenEmpty());
         }
         if (webManager != null && previous != null && !previous.web().equals(loaded.web())) {
             getLogger().warning("Web settings changed in config.yml; restart the server to apply them.");

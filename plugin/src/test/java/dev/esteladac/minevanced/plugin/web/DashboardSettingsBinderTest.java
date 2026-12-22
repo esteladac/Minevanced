@@ -19,6 +19,7 @@ class DashboardSettingsBinderTest {
     private static final Set<String> ADMIN_PERMISSIONS = Set.of(
             DashboardPermissions.DASHBOARD,
             DashboardPermissions.SETTINGS_GENERAL,
+            DashboardPermissions.SETTINGS_SERVER,
             DashboardPermissions.SETTINGS_UPDATER,
             DashboardPermissions.SETTINGS_WEB,
             DashboardPermissions.ACTIONS_RELOAD,
@@ -51,6 +52,23 @@ class DashboardSettingsBinderTest {
                 () -> DashboardSettingsBinder.apply(current, MODERATOR_PERMISSIONS,
                         json("{\"web.port\":9000}")));
         assertEquals(403, webException.status());
+
+        DashboardSettingsBinder.ValidationException pauseException = assertThrows(
+                DashboardSettingsBinder.ValidationException.class,
+                () -> DashboardSettingsBinder.apply(current, MODERATOR_PERMISSIONS,
+                        json("{\"pause-when-empty.enabled\":false}")));
+        assertEquals(403, pauseException.status());
+    }
+
+    @Test
+    void adminCanEditServerPauseSettings() throws Exception {
+        Settings current = Settings.defaults();
+        Settings updated = DashboardSettingsBinder.apply(current, ADMIN_PERMISSIONS,
+                json("{\"pause-when-empty.enabled\":false,\"pause-when-empty.delay-seconds\":45}"));
+        assertFalse(updated.pauseWhenEmpty().enabled());
+        assertEquals(45, updated.pauseWhenEmpty().delaySeconds());
+        assertEquals(current.web(), updated.web());
+        assertEquals(current.updater(), updated.updater());
     }
 
     @Test
@@ -95,6 +113,7 @@ class DashboardSettingsBinderTest {
         assertValidation(400, "invalid_value", current, "{\"updater.check-interval-minutes\":0}");
         assertValidation(400, "invalid_value", current, "{\"updater.check-interval-minutes\":1.5}");
         assertValidation(400, "invalid_value", current, "{\"updater.enabled\":\"yes\"}");
+        assertValidation(400, "invalid_value", current, "{\"pause-when-empty.delay-seconds\":0}");
         assertValidation(400, "unknown_setting", current, "{\"does.not.exist\":true}");
     }
 

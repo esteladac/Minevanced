@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class DashboardViewTest {
     private static final DashboardView.RuntimeInfo RUNTIME = new DashboardView.RuntimeInfo(
-            "0.2.0", "0.2.0", "0.2.1", true, false, null, 8765, false, null, 0, 0);
+            "0.3.0", "0.3.0", "0.3.1", true, false, null, 8765, false, null, 0, 0, true);
 
     @Test
     void moderatorOnlyReceivesGeneralSectionAndNoAdminActions() {
@@ -37,13 +37,15 @@ class DashboardViewTest {
         DashboardIdentity admin = new DashboardIdentity("console", "CONSOLE", true, Set.of(
                 DashboardPermissions.DASHBOARD,
                 DashboardPermissions.SETTINGS_GENERAL,
+                DashboardPermissions.SETTINGS_SERVER,
                 DashboardPermissions.SETTINGS_UPDATER,
                 DashboardPermissions.SETTINGS_WEB,
                 DashboardPermissions.ACTIONS_RELOAD,
                 DashboardPermissions.ACTIONS_UPDATE));
         JsonObject view = DashboardView.build(Settings.defaults(), admin, "csrf", RUNTIME);
 
-        assertEquals(List.of("general", "updater", "web"), sectionIds(view));
+        assertEquals(List.of("general", "server", "updater", "web"), sectionIds(view));
+        assertTrue(view.getAsJsonObject("runtime").get("serverPaused").getAsBoolean());
         assertEquals(List.of("reload", "update-check", "update-apply"), actionIds(view));
         assertTrue(view.toString().contains("updater.repository"));
         assertTrue(view.toString().contains("cloudflared"));

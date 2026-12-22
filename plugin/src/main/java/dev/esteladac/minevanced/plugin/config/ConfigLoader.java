@@ -39,6 +39,12 @@ public final class ConfigLoader {
 
         boolean notifyAdminsOnJoin = bool(root, "notify-admins-on-join", defaults.notifyAdminsOnJoin());
 
+        PauseSettings pauseDefaults = PauseSettings.defaults();
+        boolean pauseEnabled = bool(root, "pause-when-empty.enabled", pauseDefaults.enabled());
+        int pauseDelay = clamp(integer(root, "pause-when-empty.delay-seconds", pauseDefaults.delaySeconds()),
+                1, 86400);
+        PauseSettings pauseWhenEmpty = new PauseSettings(pauseEnabled, pauseDelay);
+
         UpdaterSettings updaterDefaults = UpdaterSettings.defaults();
         boolean updaterEnabled = bool(root, "updater.enabled", updaterDefaults.enabled());
 
@@ -102,7 +108,7 @@ public final class ConfigLoader {
                 autoDownloadCloudflared,
                 cloudflaredPath);
 
-        return new Settings(language, notifyAdminsOnJoin, updater, web);
+        return new Settings(language, notifyAdminsOnJoin, pauseWhenEmpty, updater, web);
     }
 
     private static int clamp(int value, int minimum, int maximum) {

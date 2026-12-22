@@ -6,6 +6,7 @@ Base plugin for **Folia 26.3** with:
 - a hot-swappable core loaded in a dedicated `ClassLoader` (no restart for core updates),
 - an embedded web dashboard exposed through a single-use, browser-bound link and a Cloudflare Quick Tunnel,
 - permission-gated dashboard settings and actions,
+- automatic pause of world simulation while no players are connected, with instant resume on connection,
 - English by default and an optional French translation (`language: fr`),
 - Folia-safe scheduling (`GlobalRegionScheduler` / `AsyncScheduler`).
 
@@ -36,6 +37,10 @@ Base plugin for **Folia 26.3** with:
 language: en
 
 notify-admins-on-join: true
+
+pause-when-empty:
+  enabled: true
+  delay-seconds: 1
 
 updater:
   enabled: true
@@ -115,6 +120,7 @@ Permissions are captured when the single-use link is generated. The dashboard on
 | --- | --- |
 | `minevanced.dashboard` | Generate a dashboard link and open the dashboard. |
 | `minevanced.dashboard.settings.general` | View/edit general settings (language, notify admins on join). |
+| `minevanced.dashboard.settings.server` | View/edit server pause-when-empty settings. |
 | `minevanced.dashboard.settings.updater` | View/edit updater settings (repository, auto-download/apply, intervals). |
 | `minevanced.dashboard.settings.web` | View administrator web/tunnel settings (read-only in the dashboard). |
 | `minevanced.dashboard.actions.reload` | Trigger a configuration reload from the dashboard. |
@@ -130,9 +136,26 @@ Example for a moderator group with a permissions plugin such as LuckPerms:
 /lp group moderator permission set minevanced.dashboard.actions.reload true
 ```
 
-Moderators configured this way only see the **General** panel and the reload action. They do not receive the updater/web administrator sections or update actions; crafting a request for a forbidden setting returns `403 forbidden`.
+Moderators configured this way only see the **General** panel and the reload action. They do not receive the server/updater/web administrator sections or update actions; crafting a request for a forbidden setting returns `403 forbidden`.
 
-Web server settings are read-only in the dashboard; edit the `web` section in `config.yml` and restart the server to apply changes.
+Web server settings are read-only in the dashboard; edit the `web` section in `config.yml` and restart the server to apply changes. Server pause settings are editable live from the dashboard **Server** section by users with `minevanced.dashboard.settings.server`.
+
+## Pause when empty
+
+`pause-when-empty` freezes world simulation when no players are online and resumes automatically when a connection arrives:
+
+```yaml
+pause-when-empty:
+  enabled: true
+  delay-seconds: 1
+```
+
+- `delay-seconds` is counted from the moment the last player leaves (minimum 1 second). The default pauses almost immediately.
+- While paused, Folia keeps handling network connections, console commands, global scheduler tasks and the web dashboard, but world simulation stops: world time/weather, block and fluid ticks, entity/block-entity ticking and chunk/random ticks.
+- On a player connection (`AsyncPlayerPreLoginEvent` / `PlayerJoinEvent`), the server is unfrozen immediately before the player joins.
+- The dashboard overview shows the server as **paused** or **running**, and the **Server** section lets authorized admins change the pause settings live.
+- Folia 26.3 disabled Paper's built-in `pause-when-empty` and `/tick` freeze. This feature therefore uses the `ServerTickManager` API and calls Folia's tick-rate manager `tick()` via reflection so its `runGameElements` flag follows the frozen state. If a future Folia build changes that internal, the plugin logs a warning and leaves the server running normally until the integration is updated.
+- Disabling the feature or disabling the plugin while paused resumes the server immediately. `server.properties`/`pause-when-empty-seconds` is not modified.
 
 ## Updates and hot-swap
 
@@ -145,7 +168,7 @@ Web server settings are read-only in the dashboard; edit the `web` section in `c
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0) and cloudflared auto-download requires API 3 (0.2.1), so updating an older release asks for a restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0), cloudflared auto-download requires API 3 (0.2.1) and pause-when-empty requires API 4 (0.3.0), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -164,9 +187,9 @@ Project layout:
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.2.2`).
+1. Update `version` in `gradle.properties` (for example `0.3.1`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.2.2 && git push origin v0.2.2`.
+3. Push a matching tag: `git tag v0.3.1 && git push origin v0.3.1`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License

@@ -17,6 +17,7 @@ permissions:
     children:
       minevanced.dashboard: true
       minevanced.dashboard.settings.general: true
+      minevanced.dashboard.settings.server: true
       minevanced.dashboard.settings.updater: true
       minevanced.dashboard.settings.web: true
       minevanced.dashboard.actions.reload: true
@@ -26,6 +27,9 @@ permissions:
     default: false
   minevanced.dashboard.settings.general:
     description: Allows viewing and editing general dashboard settings.
+    default: false
+  minevanced.dashboard.settings.server:
+    description: Allows viewing and editing server pause-when-empty settings.
     default: false
   minevanced.dashboard.settings.updater:
     description: Allows viewing and editing updater dashboard settings.

@@ -17,6 +17,7 @@ public final class ConfigWriter {
     public static void write(Path configFile, Settings settings) throws IOException {
         UpdaterSettings updater = settings.updater();
         WebSettings web = settings.web();
+        PauseSettings pause = settings.pauseWhenEmpty();
 
         String content = """
                 # Language of player-facing messages, command responses and the dashboard.
@@ -25,6 +26,12 @@ public final class ConfigWriter {
 
                 # Notify administrators with minevanced.admin when they join and an update is known.
                 notify-admins-on-join: %s
+
+                pause-when-empty:
+                  # Freeze world simulation while no players are connected, and resume when someone connects.
+                  enabled: %s
+                  # Seconds without players before pausing world simulation (minimum 1).
+                  delay-seconds: %d
 
                 updater:
                   # Check GitHub Releases for updates and download/apply them automatically.
@@ -64,6 +71,8 @@ public final class ConfigWriter {
                 """.formatted(
                 settings.language().code(),
                 settings.notifyAdminsOnJoin(),
+                pause.enabled(),
+                pause.delaySeconds(),
                 updater.enabled(),
                 quote(updater.repository()),
                 updater.checkOnStartup(),

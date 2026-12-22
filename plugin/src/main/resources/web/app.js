@@ -17,6 +17,9 @@
             restartRequired: 'Restart required',
             lastUpdateError: 'Last update error',
             localDashboard: 'Dashboard server',
+            serverState: 'Server state',
+            serverPaused: 'paused (empty)',
+            serverRunning: 'running',
             webDisabled: 'disabled',
             tunnel: 'Tunnel',
             tunnelRunning: 'running',
@@ -29,6 +32,10 @@
                 general: {
                     title: 'General',
                     desc: 'Language and administrator join notifications.'
+                },
+                server: {
+                    title: 'Server',
+                    desc: 'Pause the server while no players are connected.'
                 },
                 updater: {
                     title: 'Updater',
@@ -48,6 +55,14 @@
                 'notify-admins-on-join': {
                     label: 'Notify admins on join',
                     help: 'Notify administrators when a new update is known.'
+                },
+                'pause-when-empty.enabled': {
+                    label: 'Pause server when empty',
+                    help: 'Pause most server ticking while no players are connected, and resume on join.'
+                },
+                'pause-when-empty.delay-seconds': {
+                    label: 'Pause delay (seconds)',
+                    help: 'Seconds without players before the server pauses (minimum 1).'
                 },
                 'updater.enabled': {
                     label: 'Automatic checks enabled',
@@ -174,6 +189,9 @@
             restartRequired: 'Redémarrage requis',
             lastUpdateError: 'Dernière erreur de mise à jour',
             localDashboard: 'Serveur du dashboard',
+            serverState: 'État du serveur',
+            serverPaused: 'en pause (vide)',
+            serverRunning: 'en marche',
             webDisabled: 'désactivé',
             tunnel: 'Tunnel',
             tunnelRunning: 'actif',
@@ -186,6 +204,10 @@
                 general: {
                     title: 'Général',
                     desc: 'Langue et notifications de connexion des administrateurs.'
+                },
+                server: {
+                    title: 'Serveur',
+                    desc: 'Mettre le serveur en pause lorsqu’aucun joueur n’est connecté.'
                 },
                 updater: {
                     title: 'Updater',
@@ -205,6 +227,14 @@
                 'notify-admins-on-join': {
                     label: 'Prévenir les admins à la connexion',
                     help: 'Prévient les administrateurs lorsqu’une mise à jour est connue.'
+                },
+                'pause-when-empty.enabled': {
+                    label: 'Pause du serveur si vide',
+                    help: 'Met la plupart du serveur en pause sans joueurs connectés, et reprend à la connexion.'
+                },
+                'pause-when-empty.delay-seconds': {
+                    label: 'Délai de pause (secondes)',
+                    help: 'Secondes sans joueurs avant la mise en pause (minimum 1).'
                 },
                 'updater.enabled': {
                     label: 'Vérifications automatiques activées',
@@ -513,6 +543,12 @@
             stats.append(stat(t('latestRelease'), badge(t('updateAvailable') + ' · ' + latest, 'warn')));
         } else {
             stats.append(stat(t('latestRelease'), badge(t('upToDate') + ' · ' + latest, 'ok')));
+        }
+
+        if (state.runtime.serverPaused) {
+            stats.append(stat(t('serverState'), badge(t('serverPaused'), 'warn')));
+        } else {
+            stats.append(stat(t('serverState'), badge(t('serverRunning'), 'ok')));
         }
 
         if (state.runtime.webEnabled) {

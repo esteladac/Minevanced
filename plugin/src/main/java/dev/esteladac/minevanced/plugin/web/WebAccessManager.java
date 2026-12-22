@@ -455,7 +455,8 @@ public final class WebAccessManager {
                 tunnel.isRunning(),
                 tunnel.publicUrl(),
                 links.activeSessions(),
-                links.pendingLinks());
+                links.pendingLinks(),
+                plugin.pauseManager() != null && plugin.pauseManager().isPaused());
     }
 
     private JsonObject readJsonBody(HttpExchange exchange) {
