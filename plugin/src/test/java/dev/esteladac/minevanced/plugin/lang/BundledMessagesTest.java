@@ -8,6 +8,9 @@ import dev.esteladac.minevanced.plugin.util.YamlFiles;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.junit.jupiter.api.Test;
 
 class BundledMessagesTest {
@@ -25,6 +28,26 @@ class BundledMessagesTest {
         }) {
             assertTrue(english.containsKey(key), "Missing English key " + key);
             assertTrue(french.containsKey(key), "Missing French key " + key);
+        }
+    }
+
+    @Test
+    void guiAndPrefixMiniMessageTemplatesParseWithTheme() throws Exception {
+        TagResolver.Builder resolver = TagResolver.builder();
+        for (String placeholder : new String[] {
+                "version", "core", "state", "language", "value", "delay", "autodl", "autoapply",
+                "repo", "port", "address", "link", "session", "path", "url", "sessions", "pending",
+                "error", "minutes"
+        }) {
+            resolver.resolver(Placeholder.unparsed(placeholder, "x"));
+        }
+        for (String resource : new String[] {"messages/en.yml", "messages/fr.yml"}) {
+            Map<String, String> messages = load(resource);
+            for (Map.Entry<String, String> entry : messages.entrySet()) {
+                if (entry.getKey().equals("prefix") || entry.getKey().startsWith("gui.")) {
+                    MiniMessage.miniMessage().deserialize(entry.getValue(), resolver.build());
+                }
+            }
         }
     }
 

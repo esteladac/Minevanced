@@ -1,4 +1,4 @@
-prefix: '<gradient:#5eead4:#818cf8><bold>Minevanced</bold></gradient> <dark_gray>»</dark_gray> '
+prefix: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient> <dark_gray>»</dark_gray> '
 
 command:
   no-permission: '<red>You do not have permission to use this command.</red>'
@@ -62,28 +62,28 @@ updater:
 
 gui:
   title:
-    main: '<gradient:#5eead4:#818cf8><bold>Minevanced</bold></gradient>'
-    general: '<gradient:#5eead4:#818cf8><bold>General settings</bold></gradient>'
-    server: '<gradient:#5eead4:#818cf8><bold>Server & pause</bold></gradient>'
-    updater: '<gradient:#5eead4:#818cf8><bold>Updater</bold></gradient>'
-    web: '<gradient:#5eead4:#818cf8><bold>Web & tunnel</bold></gradient>'
-    actions: '<gradient:#5eead4:#818cf8><bold>Actions</bold></gradient>'
+    main: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient>'
+    general: '<gradient:#c084fc:#f472b6><bold>General settings</bold></gradient>'
+    server: '<gradient:#c084fc:#f472b6><bold>Server & pause</bold></gradient>'
+    updater: '<gradient:#c084fc:#f472b6><bold>Updater</bold></gradient>'
+    web: '<gradient:#c084fc:#f472b6><bold>Web & tunnel</bold></gradient>'
+    actions: '<gradient:#c084fc:#f472b6><bold>Actions</bold></gradient>'
   state:
-    enabled: '<green>Enabled</green>'
-    disabled: '<red>Disabled</red>'
-    paused: '<yellow>Paused (empty)</yellow>'
-    running: '<green>Running</green>'
+    enabled: '<light_purple>Enabled</light_purple>'
+    disabled: '<gray>Disabled</gray>'
+    paused: '<light_purple>Paused (empty)</light_purple>'
+    running: '<light_purple>Running</light_purple>'
   language:
     en: 'English'
     fr: 'Français'
   item:
-    back: '<yellow>← Back</yellow>'
-    close: '<red>Close</red>'
+    back: '<light_purple>← Back</light_purple>'
+    close: '<light_purple>Close</light_purple>'
   lore:
     back: '<gray>Return to the main menu.</gray>'
     close: '<gray>Close this menu.</gray>'
-    click-toggle: '<yellow>Click to toggle.</yellow>'
-    click-open: '<yellow>Click to open.</yellow>'
+    click-toggle: '<light_purple>Click to toggle.</light_purple>'
+    click-open: '<light_purple>Click to open.</light_purple>'
     read-only: '<gray>Read-only here: edit config.yml or use the web dashboard.</gray>'
     left-right: '<gray>Left click: <white>+1</white>, right click: <white>-1</white></gray>'
     shift-left-right: '<gray>Shift + left: <white>+60</white>, shift + right: <white>-60</white></gray>'
@@ -91,109 +91,109 @@ gui:
     save-failed: '<red>Could not save settings: <white><error></white></red>'
   main:
     info:
-      name: '<gradient:#5eead4:#818cf8><bold>Minevanced</bold></gradient> <gray><version></gray>'
+      name: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient> <gray><version></gray>'
       lore1: '<gray>Core: <white><core></white></gray>'
       lore2: '<gray>Server: <white><state></white></gray>'
       lore3: '<gray>Language: <white><language></white></gray>'
     general:
-      name: '<aqua><bold>General settings</bold></aqua>'
+      name: '<gradient:#c084fc:#f472b6><bold>General settings</bold></gradient>'
       lore1: '<gray>Language: <white><language></white></gray>'
       lore2: '<gray>Notify admins on join: <white><value></white></gray>'
     server:
-      name: '<aqua><bold>Server & pause</bold></aqua>'
+      name: '<gradient:#c084fc:#f472b6><bold>Server & pause</bold></gradient>'
       lore1: '<gray>Pause when empty: <white><value></white></gray>'
       lore2: '<gray>Delay: <white><delay>s</white></gray>'
       lore3: '<gray>Server state: <white><state></white></gray>'
     updater:
-      name: '<aqua><bold>Updater</bold></aqua>'
+      name: '<gradient:#c084fc:#f472b6><bold>Updater</bold></gradient>'
       lore1: '<gray>Updater: <white><value></white></gray>'
       lore2: '<gray>Auto download: <white><autodl></white> | Auto apply: <white><autoapply></white></gray>'
       lore3: '<gray>Repository: <white><repo></white></gray>'
     web:
-      name: '<aqua><bold>Web & tunnel</bold></aqua>'
+      name: '<gradient:#c084fc:#f472b6><bold>Web & tunnel</bold></gradient>'
       lore1: '<gray>Web server: <white><value></white> | Port: <white><port></white></gray>'
       lore2: '<gray>Tunnel: <white><state></white></gray>'
     actions:
-      name: '<aqua><bold>Actions</bold></aqua>'
+      name: '<gradient:#c084fc:#f472b6><bold>Actions</bold></gradient>'
       lore1: '<gray>Reload configuration and manage updates.</gray>'
   general:
     language:
-      name: '<white>Language: <green><language></green></white>'
+      name: '<white>Language: <light_purple><language></light_purple></white>'
       lore1: '<gray>Current: <white><language></white></gray>'
-      lore2: '<yellow>Click to switch between English and French.</yellow>'
+      lore2: '<light_purple>Click to switch between English and French.</light_purple>'
     notify:
-      name: '<white>Notify admins on join: <yellow><value></yellow></white>'
+      name: '<white>Notify admins on join: <light_purple><value></light_purple></white>'
       lore1: '<gray>Notify admins when a new update is known.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
   server:
     pause:
-      name: '<white>Pause when empty: <yellow><value></yellow></white>'
+      name: '<white>Pause when empty: <light_purple><value></light_purple></white>'
       lore1: '<gray>Freeze world simulation while no players are online.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     delay:
-      name: '<white>Pause delay: <green><delay> second(s)</green></white>'
+      name: '<white>Pause delay: <light_purple><delay> second(s)</light_purple></white>'
       lore1: '<gray>Left click: <white>+1</white>, right click: <white>-1</white></gray>'
       lore2: '<gray>Shift + left: <white>+60</white>, shift + right: <white>-60</white></gray>'
     state:
-      name: '<white>Server state: <yellow><state></yellow></white>'
+      name: '<white>Server state: <light_purple><state></light_purple></white>'
       lore1: '<gray>Paused automatically while nobody is connected.</gray>'
   updater:
     enabled:
-      name: '<white>Updater enabled: <yellow><value></yellow></white>'
+      name: '<white>Updater enabled: <light_purple><value></light_purple></white>'
       lore1: '<gray>Allow periodic GitHub release checks.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     check-on-startup:
-      name: '<white>Check on startup: <yellow><value></yellow></white>'
+      name: '<white>Check on startup: <light_purple><value></light_purple></white>'
       lore1: '<gray>Run a check shortly after server start.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     auto-download:
-      name: '<white>Auto download: <yellow><value></yellow></white>'
+      name: '<white>Auto download: <light_purple><value></light_purple></white>'
       lore1: '<gray>Download newer releases automatically.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     auto-apply:
-      name: '<white>Auto apply: <yellow><value></yellow></white>'
+      name: '<white>Auto apply: <light_purple><value></light_purple></white>'
       lore1: '<gray>Hot-swap newer releases automatically.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     include-prereleases:
-      name: '<white>Include pre-releases: <yellow><value></yellow></white>'
+      name: '<white>Include pre-releases: <light_purple><value></light_purple></white>'
       lore1: '<gray>Allow beta/pre-release versions.</gray>'
-      lore2: '<yellow>Click to toggle.</yellow>'
+      lore2: '<light_purple>Click to toggle.</light_purple>'
     initial-delay:
-      name: '<white>Startup delay: <green><delay> second(s)</green></white>'
+      name: '<white>Startup delay: <light_purple><delay> second(s)</light_purple></white>'
       lore1: '<gray>Left click: <white>+1</white>, right click: <white>-1</white></gray>'
       lore2: '<gray>Shift + left: <white>+60</white>, shift + right: <white>-60</white></gray>'
     interval:
-      name: '<white>Check interval: <green><minutes> minute(s)</green></white>'
+      name: '<white>Check interval: <light_purple><minutes> minute(s)</light_purple></white>'
       lore1: '<gray>Left click: <white>+1</white>, right click: <white>-1</white></gray>'
       lore2: '<gray>Shift + left: <white>+60</white>, shift + right: <white>-60</white></gray>'
     repository:
-      name: '<white>Repository: <green><repo></green></white>'
+      name: '<white>Repository: <light_purple><repo></light_purple></white>'
       lore1: '<gray>Edit this value in config.yml or the web dashboard.</gray>'
       lore2: '<gray>Read-only in the chest menu.</gray>'
   web:
     enabled:
-      name: '<white>Web server enabled: <yellow><value></yellow></white>'
+      name: '<white>Web server enabled: <light_purple><value></light_purple></white>'
       lore1: '<gray>Local dashboard HTTP server.</gray>'
     address:
-      name: '<white>Listen: <green><address>:<port></green></white>'
+      name: '<white>Listen: <light_purple><address>:<port></light_purple></white>'
       lore1: '<gray>Loopback by default; exposed via the tunnel only.</gray>'
     ttl:
-      name: '<white>Link TTL: <green><link> min</green> | Session TTL: <green><session> min</green></white>'
+      name: '<white>Link TTL: <light_purple><link> min</light_purple> | Session TTL: <light_purple><session> min</light_purple></white>'
       lore1: '<gray>Single-use link and idle session timeouts.</gray>'
     cloudflared-auto:
-      name: '<white>Auto-download cloudflared: <yellow><value></yellow></white>'
+      name: '<white>Auto-download cloudflared: <light_purple><value></light_purple></white>'
       lore1: '<gray>Download the official binary into plugins/Minevanced/tunnel/.</gray>'
     cloudflared-path:
-      name: '<white>cloudflared path: <green><path></green></white>'
+      name: '<white>cloudflared path: <light_purple><path></light_purple></white>'
       lore1: '<gray>Command name, absolute path, or "auto".</gray>'
     tunnel:
-      name: '<white>Tunnel: <yellow><state></yellow></white>'
+      name: '<white>Tunnel: <light_purple><state></light_purple></white>'
       lore1: '<gray>URL: <white><url></white></gray>'
     sessions:
-      name: '<white>Sessions: <green><sessions></green> | Pending links: <green><pending></green></white>'
+      name: '<white>Sessions: <light_purple><sessions></light_purple> | Pending links: <light_purple><pending></light_purple></white>'
       lore1: '<gray>Connected dashboard browsers and unused links.</gray>'
     note:
-      name: '<yellow>Web settings are read-only here.</yellow>'
+      name: '<light_purple>Web settings are read-only here.</light_purple>'
       lore1: '<gray>Edit config.yml and restart the server to apply web settings.</gray>'
   actions:
     reload:

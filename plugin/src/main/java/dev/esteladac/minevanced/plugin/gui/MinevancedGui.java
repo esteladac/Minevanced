@@ -527,7 +527,7 @@ public final class MinevancedGui implements Listener {
     }
 
     private void fill(Inventory inventory) {
-        ItemStack filler = simpleItem(Material.GRAY_STAINED_GLASS_PANE, Component.empty(), List.of());
+        ItemStack filler = simpleItem(Material.PURPLE_STAINED_GLASS_PANE, Component.empty(), List.of());
         for (int i = 0; i < inventory.getSize(); i++) {
             inventory.setItem(i, filler.clone());
         }
@@ -567,7 +567,7 @@ public final class MinevancedGui implements Listener {
     }
 
     private static Material toggleMaterial(boolean enabled) {
-        return enabled ? Material.LIME_DYE : Material.GRAY_DYE;
+        return enabled ? Material.PINK_DYE : Material.GRAY_DYE;
     }
 
     private String onOff(boolean value) {

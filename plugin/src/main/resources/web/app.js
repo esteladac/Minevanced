@@ -516,8 +516,13 @@
 
         const userArea = el('div', 'user-area');
         const chip = el('div', 'user-chip');
-        chip.append(el('small', null, t('signedInAs')));
-        chip.append(el('strong', null, state.user.console ? t('console') + ' (' + state.user.name + ')' : state.user.name));
+        const displayName = state.user.console
+            ? t('console') + ' (' + state.user.name + ')'
+            : state.user.name;
+        const avatar = el('span', 'user-avatar', (state.user.name || '?').slice(0, 1).toUpperCase());
+        const userMeta = el('span', 'user-meta');
+        userMeta.append(el('small', null, t('signedInAs')), el('strong', null, displayName));
+        chip.append(avatar, userMeta);
         userArea.append(chip);
 
         const logoutButton = button(t('logout'), 'button-danger', logout);

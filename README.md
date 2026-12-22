@@ -4,7 +4,7 @@ Base plugin for **Folia 26.3** with:
 
 - GitHub Releases auto-updates (verified downloads, automatic apply),
 - a hot-swappable core loaded in a dedicated `ClassLoader` (no restart for core updates),
-- an embedded web dashboard exposed through a single-use, browser-bound link and a Cloudflare Quick Tunnel,
+- an embedded Material 3 Expressive web dashboard (violet/rose theme) exposed through a single-use, browser-bound link and a Cloudflare Quick Tunnel,
 - permission-gated dashboard settings and actions,
 - an in-game chest GUI (`/minevanced gui`) using the same permission-gated settings and actions,
 - automatic pause of world simulation while no players are connected, with instant resume on connection,
@@ -184,7 +184,7 @@ pause-when-empty:
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0), cloudflared auto-download requires API 3 (0.2.1), pause-when-empty requires API 4 (0.3.0) and the chest GUI requires API 5 (0.4.0), so updating an older release asks for a restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap features are versioned with the core API: the web dashboard requires API 2 (0.2.0), cloudflared auto-download requires API 3 (0.2.1), pause-when-empty requires API 4 (0.3.0), the chest GUI requires API 5 (0.4.0) and the violet/rose Material 3 Expressive web redesign requires API 6 (0.4.1), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -203,9 +203,9 @@ Project layout:
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.4.1`).
+1. Update `version` in `gradle.properties` (for example `0.4.2`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.4.1 && git push origin v0.4.1`.
+3. Push a matching tag: `git tag v0.4.2 && git push origin v0.4.2`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License
