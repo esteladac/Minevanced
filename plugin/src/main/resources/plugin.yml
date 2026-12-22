@@ -10,11 +10,18 @@ commands:
   minevanced:
     description: Manage Minevanced.
     usage: /minevanced <version|reload|update|status|web|gui>
+  vanish:
+    description: Toggle vanish mode.
+    usage: /vanish [on|off|player]
+    aliases: [v]
 permissions:
   minevanced.admin:
     description: Full administrative access to Minevanced.
     default: op
     children:
+      minevanced.vanish: true
+      minevanced.vanish.others: true
+      minevanced.vanish.see: true
       minevanced.gui: true
       minevanced.dashboard: true
       minevanced.dashboard.settings.general: true
@@ -23,6 +30,15 @@ permissions:
       minevanced.dashboard.settings.web: true
       minevanced.dashboard.actions.reload: true
       minevanced.dashboard.actions.update: true
+  minevanced.vanish:
+    description: Allows toggling your own vanish mode.
+    default: op
+  minevanced.vanish.others:
+    description: Allows toggling vanish mode for other players.
+    default: op
+  minevanced.vanish.see:
+    description: Allows seeing vanished players in the world and tab list.
+    default: op
   minevanced.gui:
     description: Allows opening the Minevanced chest GUI.
     default: false

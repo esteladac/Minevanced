@@ -11,6 +11,8 @@ import dev.esteladac.minevanced.plugin.install.JarInstaller;
 import dev.esteladac.minevanced.plugin.lang.LanguageManager;
 import dev.esteladac.minevanced.plugin.server.ServerPauseManager;
 import dev.esteladac.minevanced.plugin.update.UpdateManager;
+import dev.esteladac.minevanced.plugin.vanish.VanishCommand;
+import dev.esteladac.minevanced.plugin.vanish.VanishManager;
 import dev.esteladac.minevanced.plugin.web.WebAccessManager;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.net.URISyntaxException;
@@ -33,6 +35,7 @@ public final class MinevancedPlugin extends JavaPlugin {
     private UpdateManager updateManager;
     private WebAccessManager webManager;
     private ServerPauseManager pauseManager;
+    private VanishManager vanishManager;
     private MinevancedGui guiManager;
     private JarInstaller jarInstaller;
     private final Object settingsLock = new Object();
@@ -63,6 +66,8 @@ public final class MinevancedPlugin extends JavaPlugin {
         updateManager = new UpdateManager(this);
         guiManager = new MinevancedGui(this);
         guiManager.register();
+        vanishManager = new VanishManager(this);
+        vanishManager.register();
         PluginCommand command = getCommand("minevanced");
         if (command != null) {
             MinevancedCommand executor = new MinevancedCommand(this);
@@ -70,6 +75,14 @@ public final class MinevancedPlugin extends JavaPlugin {
             command.setTabCompleter(executor);
         } else {
             getLogger().warning("Command 'minevanced' is missing from plugin.yml.");
+        }
+        PluginCommand vanishCommand = getCommand("vanish");
+        if (vanishCommand != null) {
+            VanishCommand executor = new VanishCommand(this);
+            vanishCommand.setExecutor(executor);
+            vanishCommand.setTabCompleter(executor);
+        } else {
+            getLogger().warning("Command 'vanish' is missing from plugin.yml.");
         }
 
         updateManager.start();
@@ -128,6 +141,10 @@ public final class MinevancedPlugin extends JavaPlugin {
 
     public MinevancedGui guiManager() {
         return guiManager;
+    }
+
+    public VanishManager vanishManager() {
+        return vanishManager;
     }
 
     public Path jarPath() {

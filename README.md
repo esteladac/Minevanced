@@ -8,6 +8,7 @@ Base plugin for **Folia 26.3** with:
 - permission-gated dashboard settings and actions,
 - an in-game chest GUI (`/minevanced gui`) using the same permission-gated settings and actions,
 - automatic pause of world simulation while no players are connected, with instant resume on connection,
+- a vanish mode with fake disconnect/join messages, tab-list hiding and staff visibility permissions,
 - English by default and an optional French translation (`language: fr`),
 - Folia-safe scheduling (`GlobalRegionScheduler` / `AsyncScheduler`).
 
@@ -78,6 +79,7 @@ web:
 | Command | Permission | Description |
 | --- | --- | --- |
 | `/minevanced gui` | `minevanced.gui` | Open the chest GUI control panel (players only). |
+| `/vanish [on\|off\|player]` | `minevanced.vanish` / `minevanced.vanish.others` | Toggle vanish mode for yourself or another player (alias `/v`). |
 | `/minevanced web` | `minevanced.dashboard` | Start/reuse the tunnel and get a single-use dashboard link. |
 | `/minevanced web status` | `minevanced.dashboard` | Show dashboard server, tunnel and session status. |
 | `/minevanced web stop` | `minevanced.admin` | Stop the tunnel and revoke dashboard sessions/links. |
@@ -121,6 +123,9 @@ Permissions are captured when the single-use link is generated. The dashboard on
 | Permission | Allows |
 | --- | --- |
 | `minevanced.gui` | Open the chest GUI control panel. |
+| `minevanced.vanish` | Toggle your own vanish mode. |
+| `minevanced.vanish.others` | Toggle vanish mode for another player. |
+| `minevanced.vanish.see` | See vanished players in the world and tab list. |
 | `minevanced.dashboard` | Generate a dashboard link and open the dashboard. |
 | `minevanced.dashboard.settings.general` | View/edit general settings (language, notify admins on join). |
 | `minevanced.dashboard.settings.server` | View/edit server pause-when-empty settings. |
@@ -173,6 +178,23 @@ pause-when-empty:
 - Folia 26.3 disabled Paper's built-in `pause-when-empty` and `/tick` freeze. This feature therefore uses the `ServerTickManager` API and calls Folia's tick-rate manager `tick()` via reflection so its `runGameElements` flag follows the frozen state. If a future Folia build changes that internal, the plugin logs a warning and leaves the server running normally until the integration is updated.
 - Disabling the feature or disabling the plugin while paused resumes the server immediately. `server.properties`/`pause-when-empty-seconds` is not modified.
 
+## Vanish
+
+`/vanish` (alias `/v`) toggles vanish mode for a player with `minevanced.vanish`:
+
+- `/vanish` or `/vanish on|off` — toggle your own vanish.
+- `/vanish <player>` — toggle another player (`minevanced.vanish.others`).
+
+While vanished:
+
+- the player is hidden from other players' view and removed from their tab list (`hidePlayer` + `unlistPlayer`); players with `minevanced.vanish.see` still see them;
+- a fake quit message is broadcast to other players when vanish is enabled, and a fake join message when it is disabled;
+- the vanished player's real join/quit messages are suppressed, and joining while vanished keeps them hidden without re-announcing;
+- mobs no longer target the vanished player and item pickup is blocked;
+- the vanished state is persisted in `plugins/Minevanced/vanished.txt` and restored after a restart.
+
+Default permissions: `minevanced.vanish`, `minevanced.vanish.others`, `minevanced.vanish.see` (all op by default and children of `minevanced.admin`).
+
 ## Updates and hot-swap
 
 - Releases are read from `https://api.github.com/repos/esteladac/Minevanced/releases` (public repository).
@@ -184,7 +206,7 @@ pause-when-empty:
   3. the new core is loaded child-first from the versioned runtime jar and enabled;
   4. on failure, the previous core is reloaded automatically (rollback).
 - The plugin jar on disk is also replaced for the next restart, and the newest compatible runtime jar is selected on startup, so the update persists even if the live jar could not be replaced while running.
-- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap changes are versioned with the core API: web dashboard API 2 (0.2.0), cloudflared auto-download API 3 (0.2.1), pause-when-empty API 4 (0.3.0), chest GUI API 5 (0.4.0), violet/rose Material 3 Expressive web redesign API 6 (0.4.1), field-label translation fix API 7 (0.4.2); the optional resource-pack experiment (API 8, 0.5.0) was removed in API 9 (0.5.1), so updating an older release asks for a restart.
+- **Bootstrap changes:** if a future release requires a newer bootstrap API, the core cannot be swapped into the old bootstrap; the jar is downloaded and staged, and a server restart is required. Bootstrap changes are versioned with the core API: web dashboard API 2 (0.2.0), cloudflared auto-download API 3 (0.2.1), pause-when-empty API 4 (0.3.0), chest GUI API 5 (0.4.0), violet/rose Material 3 Expressive web redesign API 6 (0.4.1), field-label translation fix API 7 (0.4.2); the optional resource-pack experiment (API 8, 0.5.0) was removed in API 9 (0.5.1), and vanish mode requires API 10 (0.6.0), so updating an older release asks for a restart.
 - Old `ClassLoader`s are closed and become eligible for garbage collection, but the JVM does not unload classes instantly. Like any plugin hot-reload, repeated swaps in the same JVM hold more memory than a restart.
 
 ## Building
@@ -203,9 +225,9 @@ Project layout:
 
 ## Releasing
 
-1. Update `version` in `gradle.properties` (for example `0.5.2`).
+1. Update `version` in `gradle.properties` (for example `0.6.1`).
 2. Commit and push the change.
-3. Push a matching tag: `git tag v0.5.2 && git push origin v0.5.2`.
+3. Push a matching tag: `git tag v0.6.1 && git push origin v0.6.1`.
 4. The `Release` GitHub Actions workflow builds, tests, generates the `.sha256` file and publishes the GitHub release. Minecraft servers running an older version can then hot-update from it.
 
 ## License

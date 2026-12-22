@@ -60,6 +60,16 @@ updater:
   enabled: 'activé'
   disabled: 'désactivé'
 
+vanish:
+  enabled: '<gray>Vous êtes maintenant en vanish.</gray>'
+  disabled: '<gray>Vous n''êtes plus en vanish.</gray>'
+  enabled-other: '<gray><player> est maintenant en vanish.</gray>'
+  disabled-other: '<gray><player> n''est plus en vanish.</gray>'
+  fake-quit: '<yellow><player> a quitté le jeu</yellow>'
+  fake-join: '<yellow><player> a rejoint le jeu</yellow>'
+  players-only: '<red>Seuls les joueurs peuvent basculer leur propre vanish ; indiquez un pseudo depuis la console.</red>'
+  player-not-found: '<red>Joueur introuvable : <white><player></white></red>'
+
 gui:
   title:
     main: '<gradient:#c084fc:#f472b6><bold>Minevanced</bold></gradient>'
