@@ -385,6 +385,16 @@
         return value;
     }
 
+    function fieldText(fieldKey, kind) {
+        const activeFields = I18N[lang] && I18N[lang].fields;
+        const fallbackFields = I18N.en.fields;
+        const entry = (activeFields && activeFields[fieldKey]) || (fallbackFields && fallbackFields[fieldKey]);
+        if (entry && typeof entry[kind] === 'string') {
+            return entry[kind];
+        }
+        return null;
+    }
+
     function el(tag, className, text) {
         const node = document.createElement(tag);
         if (className) {
@@ -607,9 +617,8 @@
         for (const field of section.fields || []) {
             const wrap = el('div', 'field');
             const inputId = 'field-' + field.key.replace(/[^a-zA-Z0-9_-]/g, '-');
-            const labelKey = 'fields.' + field.key + '.label';
-            const helpKey = 'fields.' + field.key + '.help';
-            const helpText = t(helpKey);
+            const labelText = fieldText(field.key, 'label') || field.key;
+            const helpText = fieldText(field.key, 'help');
             let input;
 
             if (field.type === 'boolean') {
@@ -622,15 +631,15 @@
                 input.disabled = !section.editable;
 
                 const toggleText = el('div', 'toggle-text');
-                const label = el('label', null, t(labelKey));
+                const label = el('label', null, labelText);
                 label.htmlFor = inputId;
                 toggleText.append(label);
-                if (helpText !== helpKey) {
+                if (helpText) {
                     toggleText.append(el('span', 'help', helpText));
                 }
                 wrap.append(input, toggleText);
             } else {
-                const label = el('label', null, t(labelKey));
+                const label = el('label', null, labelText);
                 label.htmlFor = inputId;
                 wrap.append(label);
 
@@ -666,7 +675,7 @@
                 input.autocomplete = 'off';
                 input.disabled = !section.editable;
                 wrap.append(input);
-                if (helpText !== helpKey) {
+                if (helpText) {
                     wrap.append(el('span', 'help', helpText));
                 }
             }
